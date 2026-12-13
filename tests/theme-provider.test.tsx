@@ -27,7 +27,7 @@ describe("theme preference resolution", () => {
     fireEvent.click(screen.getByText("System"));
     act(() => { media.matches = true; media.dispatchEvent(new Event("change")); });
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(screen.getByText("system/dark/system")).toBeTruthy();
+    expect(screen.getByText("system/dark/geist")).toBeTruthy();
     fireEvent.click(screen.getByText("Sepia"));
     act(() => { media.matches = false; media.dispatchEvent(new Event("change")); });
     expect(document.documentElement.dataset.theme).toBe("sepia");
@@ -38,7 +38,7 @@ describe("theme preference resolution", () => {
     localStorage.setItem("sky-ui-theme", "unknown");
     localStorage.setItem("sky-ui-font", "missing");
     render(<ThemeProvider><Controls /></ThemeProvider>);
-    expect(screen.getByText("light/light/system")).toBeTruthy();
+    expect(screen.getByText("light/light/geist")).toBeTruthy();
     act(() => { localStorage.setItem("sky-ui-theme", "sepia"); window.dispatchEvent(new StorageEvent("storage", { key: "sky-ui-theme" })); });
     expect(document.documentElement.dataset.theme).toBe("sepia");
   });

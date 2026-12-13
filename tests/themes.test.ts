@@ -38,7 +38,7 @@ describe("theme contracts", () => {
     for (const [name, mode] of Object.entries({ light, dark, sepia })) {
       it(`${palette}/${name} resolves foreground/background pairs with readable text contrast`, () => {
         const tokens = { ...foundation, ...light, ...mode, ...overrides };
-        for (const [bg, fg] of [["background", "foreground"], ["secondary", "primary"], ["card", "warning"], ["card", "info"], ...["card", "popover", "primary", "secondary", "muted", "accent", "destructive", "success", "warning", "info"].map(role => [role, `${role}-foreground`])]) {
+        for (const [bg, fg] of [["background", "foreground"], ["secondary", "primary"], ["background", "muted-foreground"], ["muted", "on-muted"], ["card", "warning"], ["card", "info"], ...["card", "popover", "primary", "secondary", "accent", "destructive", "success", "warning", "info"].map(role => [role, `${role}-foreground`])]) {
           const a = luminance(resolve(`--${bg}`, tokens));
           const b = luminance(resolve(`--${fg}`, tokens));
           const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);

@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
 export type PlaygroundValues = Record<string, string>;
+export function usageSnippet(source: string) {
+  return source.replace(/^import \{ [^\n]+ \} from "react";\n/m, "");
+}
+
+export const styleImport = '@import "skyloom-ui/styles.css";';
 export type PlaygroundControl = { key: string; label: string; options: readonly string[]; kind?: "select" | "text" | "number" | "boolean"; min?: number; max?: number };
 export type PlaygroundDefinition = {
   controls: PlaygroundControl[];
@@ -19,7 +24,7 @@ export function playground<const T extends Choices>(config: {
   defaults?: Partial<Selection<T>>;
   labels?: Partial<Record<keyof T, string>>;
   fields?: Partial<Record<keyof T, { kind: "text" | "number" | "boolean"; min?: number; max?: number }>>;
-  imports: string;
+  imports: string | ((values: Selection<T>) => string);
   render: (values: Selection<T>) => ReactNode;
   code: (values: Selection<T>) => string;
   setup?: (values: Selection<T>) => string;
@@ -35,13 +40,14 @@ export function playground<const T extends Choices>(config: {
     source: values => {
       const selection = normalize(values);
       const setup = config.setup?.(selection) ?? "";
+      const imports = typeof config.imports === "function" ? config.imports(selection) : `import { ${config.imports} } from "skyloom-ui";`;
       const hooks = ["useState", "useId"].filter(hook => setup.includes(hook));
-      return `"use client";\n${hooks.length ? `import { ${hooks.join(", ")} } from "react";\n` : ""}import { ${config.imports} } from "skyloom-ui";\n\nexport function ComponentPreview() {\n${setup ? setup.split("\n").map(line => `  ${line}`).join("\n") + "\n" : ""}  return (\n${config.code(selection).split("\n").map(line => `    ${line}`).join("\n")}\n  );\n}`;
+      return `"use client";\n${hooks.length ? `import { ${hooks.join(", ")} } from "react";\n` : ""}${imports}\n\nexport function ComponentPreview() {\n${setup ? setup.split("\n").map(line => `  ${line}`).join("\n") + "\n" : ""}  return (\n${config.code(selection).split("\n").map(line => `    ${line}`).join("\n")}\n  );\n}`;
     },
   };
 }
 
-export const cardStyles = ["default", "outline", "soft", "classic", "modern", "elevated"] as const;
-export const buttonStyles = ["default", "secondary", "outline", "ghost", "destructive", "link", "soft", "success", "classic", "hover-border-gradient"] as const;
-export const fieldStyles = ["default", "filled", "classic", "gradient"] as const;
+export const cardStyles = ["default", "outline", "soft", "classic", "modern", "elevated", "dashed", "accent"] as const;
+export const buttonStyles = ["default", "secondary", "outline", "ghost", "destructive", "link", "soft", "success", "classic", "hover-border-gradient", "warning", "info", "dashed"] as const;
+export const fieldStyles = ["default", "filled", "classic", "gradient", "underline", "soft"] as const;
 export const appearanceStyles = ["default", "classic", "modern"] as const;

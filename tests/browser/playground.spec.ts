@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { buttonStyles } from "../../apps/docs/src/features/design-system/playground-model";
 
 async function choose(page: Page, name: string, option: string) {
   await page.getByRole("combobox", { name, exact: true }).click();
@@ -16,7 +17,7 @@ test("variant playground compares, generates code, resets, and fits narrow scree
   await choose(page, "Variant", "Success");
   await expect(playground.getByRole("button", { name: "Continue", exact: true })).toHaveClass(/bg-success/);
   await playground.getByRole("switch", { name: "Compare options" }).click();
-  await expect(playground.getByRole("button", { name: "Continue", exact: true })).toHaveCount(10);
+  await expect(playground.getByRole("button", { name: "Continue", exact: true })).toHaveCount(buttonStyles.length);
   await playground.getByRole("button", { name: "Use Classic", exact: true }).click();
   await playground.locator("summary").click();
   await expect(playground.getByLabel("Button configuration code")).toContainText('variant="classic"');
@@ -75,6 +76,23 @@ test("motion preferences and OS reduction reach portals and interactive surfaces
   expect(await surface.evaluate(el => el.style.getPropertyValue("--sky-pointer-x"))).toBe("");
 });
 
+test("file upload and carousel controls stay inside narrow previews", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/#components");
+  for (const [id, selector] of [["file-upload", 'input[type="file"]'], ["carousel", "button"]]) {
+    const panel = page.locator(`#${id} > [data-slot="tabs"] > [role="tabpanel"][data-state="active"]`);
+    await expect(panel.locator(selector).first()).toBeVisible();
+    expect(await panel.evaluate((node, query) => {
+      const frame = node.firstElementChild!.getBoundingClientRect();
+      return Array.from(node.querySelectorAll(query)).every(control => {
+        const rect = control.getBoundingClientRect();
+        return rect.left >= frame.left && rect.right <= frame.right;
+      });
+    }, selector), id).toBe(true);
+  }
+});
+
 test("every catalog entry opens a functioning playground", async ({ page }, info) => {
   test.skip(info.project.name !== "laptop", "Catalog coverage; responsive behavior is checked separately at every size.");
   test.setTimeout(120000);
@@ -91,6 +109,32 @@ test("every catalog entry opens a functioning playground", async ({ page }, info
     await card.getByRole("tab", { name: "Preview", exact: true }).click();
   }
   expect(errors).toEqual([]);
+});
+
+test("merged examples switch together across preview, playground, code and legacy links", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto("/#line-tabs");
+  const tabs = page.locator("#tabs");
+  await expect(tabs.getByRole("combobox", { name: "Tabs example" })).toHaveValue("line-tabs");
+  await expect(tabs.getByRole("tab", { name: "Overview" })).toBeVisible();
+  const search = page.getByLabel("Search components");
+  await search.fill("Token Usage");
+  const chart = page.locator("#chart");
+  const dataset = chart.getByRole("combobox", { name: "Chart example" });
+  await expect(dataset).toHaveValue("ai-token-usage");
+  await chart.getByRole("tab", { name: "Code", exact: true }).click();
+  await expect(chart.locator("pre")).toContainText('unit="tokens"');
+  await dataset.selectOption("ai-latency");
+  await expect(chart.locator("pre")).toContainText('unit="seconds"');
+  await chart.getByRole("tab", { name: "Playground", exact: true }).click();
+  await expect(chart.getByRole("combobox", { name: "Kind", exact: true })).toHaveText(/Line/);
+  await dataset.selectOption("ai-distribution");
+  await expect(chart.getByRole("combobox", { name: "Kind", exact: true })).toHaveText(/Bar/);
+  await search.fill("Resizable Navbar");
+  await expect(page.getByRole("combobox", { name: "Navbar example" })).toHaveValue("resizable-navbar");
+  await search.fill("Encrypted Text");
+  await expect(page.getByRole("combobox", { name: "Reveal Text example" })).toHaveValue("encrypted-text");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
 test("column drawer keeps its actions visible while its column list scrolls", async ({ page }) => {

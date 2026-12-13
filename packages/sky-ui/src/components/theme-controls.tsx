@@ -17,6 +17,9 @@ export function ThemeControls({ className, ...props }: ComponentPropsWithRef<"di
     { key: "motion", label: "Motion preference", choices: [{ id: "system", label: "System motion" }, { id: "reduced", label: "Reduced motion" }, { id: "none", label: "No motion" }] },
   ];
   return <div className={cn("flex min-w-0 flex-wrap items-center gap-control", className)} {...props}>{controls.map(control => <Select key={control.key} value={settings[control.key]} onValueChange={value => updateSettings({ [control.key]: value })}>
-    <SelectTrigger aria-label={control.label} className="w-auto"><SelectValue /></SelectTrigger><SelectContent>{control.choices.map(choice => <SelectItem key={choice.id} value={choice.id}>{choice.label}</SelectItem>)}</SelectContent>
+    <SelectTrigger aria-label={control.label} className="w-auto"><SelectValue /></SelectTrigger>
+    <SelectContent style={control.key === "motion" ? { animation: "none" } : undefined}>
+      {control.choices.map(choice => <SelectItem key={choice.id} value={choice.id}>{choice.label}</SelectItem>)}
+    </SelectContent>
   </Select>)}</div>;
 }

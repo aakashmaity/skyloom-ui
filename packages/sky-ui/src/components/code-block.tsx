@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode, type ComponentPropsWithRef } from "react";
+import { CodeBlockFrame } from "./code-block-parts";
 import Prism from "prismjs";
 import "prismjs/components/prism-markup.js";
 import "prismjs/components/prism-javascript.js";
@@ -29,7 +30,10 @@ function highlightedLines(code: string, language: string): ReactNode[][] {
   visit(grammar ? Prism.tokenize(code, grammar) : [code]);
   return lines;
 }
-export function CodeBlock(props: CodeBlockProps) {
+export function CodeBlock(props: CodeBlockProps | ComponentPropsWithRef<typeof CodeBlockFrame>) {
+  return "code" in props || "tabs" in props ? <HighlightedCodeBlock {...props as CodeBlockProps} /> : <CodeBlockFrame {...props} />;
+}
+function HighlightedCodeBlock(props: CodeBlockProps) {
   const [selected, setSelected] = useState(props.tabs?.[0]?.id ?? ""), [copied, setCopied] = useState(false);
   const snippet = props.tabs ? props.tabs.find(tab => tab.id === selected) ?? props.tabs[0] : props;
   const code = snippet?.code ?? "", language = snippet?.language ?? "text";
@@ -38,3 +42,5 @@ export function CodeBlock(props: CodeBlockProps) {
   const active = props.tabs?.find(tab => tab.id === selected)?.id ?? props.tabs?.[0]?.id ?? "";
   return <section className={cn("sky-code sky-advanced-surface min-w-0 overflow-hidden", props.className)} aria-label={snippet?.filename ?? "Code example"}>{props.tabs ? <Tabs value={active} onValueChange={value => { setSelected(value); setCopied(false); }}><TabsList aria-label="Code files">{props.tabs.map(tab => <TabsTrigger key={tab.id} value={tab.id}>{tab.filename ?? tab.id}</TabsTrigger>)}</TabsList>{props.tabs.map(tab => <TabsContent key={tab.id} value={tab.id}>{tab.id === active && content}</TabsContent>)}</Tabs> : content}<span role="status" className="sr-only">{copied ? "Code copied" : ""}</span></section>;
 }
+
+export { CodeBlockHeader, CodeBlockTitle, CodeBlockActions, CodeBlockCopyButton, CodeBlockContent, CodeBlockLine, CodeBlockFooter, CodeBlockFrame } from "./code-block-parts";

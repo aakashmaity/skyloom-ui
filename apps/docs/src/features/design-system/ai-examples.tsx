@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Icon, Badge, Button, Card, CardContent, CardHeader, CardTitle, CartesianChart, Container, DataTable, DonutChart, Heatmap, ScatterPlot, SelectField, useTheme, type DataTableColumn, type ChartColor } from "skyloom-ui";
-import { aggregateRequests, evaluationRows, modelNames, percentile, requests, retrievalRows, type AIRequest } from "./ai-data";
+import { chartSamples } from "./chart-samples";
+import { evaluationRows, modelNames, percentile, requests, type AIRequest } from "./ai-data";
 
 const columns: DataTableColumn<AIRequest>[] = [
   { id: "id", header: "Request", cell: row => <code>{row.id}</code> },
@@ -16,19 +17,16 @@ const searchText = (row: AIRequest) => `${row.id} ${row.model} ${row.status}`;
 const currency = (n: number) => `$${n.toFixed(3)}`;
 export function PaginatedTableDemo() { return <DataTable data={requests} columns={columns} getRowId={row => row.id} caption="Synthetic AI requests" initialPageSize={5} searchText={searchText} searchLabel="Search requests" columnLayoutStorageKey="sky-ui-request-demo-columns" />; }
 
-export function TokenUsageDemo({ rows = requests }: { rows?: AIRequest[] }) { return <CartesianChart title="Token usage" description="Synthetic daily totals. Cached input is a subset of input, shown separately without double-counting." kind="area" stacked unit="tokens" data={aggregateRequests(rows)} series={[{ key: "uncached", label: "Uncached input", color: "chart-1" }, { key: "cached", label: "Cached input", color: "chart-2" }, { key: "output", label: "Output", color: "chart-3" }]} />; }
-export function LatencyDemo({ rows = requests }: { rows?: AIRequest[] }) { return <CartesianChart title="Response latency" description="Synthetic successful requests. Nearest-rank p50/p95 duration and median time to first token." unit="seconds" data={aggregateRequests(rows)} series={[{ key: "p50", label: "Duration p50", color: "chart-1" }, { key: "p95", label: "Duration p95", color: "chart-2" }, { key: "ttft", label: "TTFT p50", color: "chart-3" }]} />; }
+export function TokenUsageDemo({ rows = requests }: { rows?: AIRequest[] }) { return <CartesianChart {...chartSamples["ai-token-usage"](rows)} />; }
+export function LatencyDemo({ rows = requests }: { rows?: AIRequest[] }) { return <CartesianChart {...chartSamples["ai-latency"](rows)} />; }
 export function CostDemo({ rows = requests }: { rows?: AIRequest[] }) { return <DonutChart title="Cost by model" description="Synthetic USD spend, using fictional rates—not provider prices." unit="USD" data={modelNames.map((label, index) => ({ label, color: `chart-${index + 1}` as ChartColor, value: Number(rows.filter(row => row.model === label).reduce((total, row) => total + row.cost, 0).toFixed(4)) }))} />; }
-export function ErrorDemo({ rows = requests }: { rows?: AIRequest[] }) { return <CartesianChart title="Request error rate" description="Errors divided by all requests in each day. Synthetic data; 0–100% scale." unit="%" domain={[0, 100]} data={aggregateRequests(rows)} series={[{ key: "errors", label: "Error rate", color: "chart-5" }]} />; }
-export function ThroughputDemo({ rows = requests }: { rows?: AIRequest[] }) { return <CartesianChart title="Generation throughput" description="Mean per-request output tokens / time after first token, successful synthetic requests only." unit="tokens/s" data={aggregateRequests(rows)} series={[{ key: "throughput", label: "Output speed", color: "chart-2" }]} />; }
-export function HistogramDemo({ rows = requests }: { rows?: AIRequest[] }) {
-  const data = [["0–2s", 0, 2000], ["2–4s", 2000, 4000], ["4–6s", 4000, 6000], ["6s+", 6000, Infinity]].map(([label, min, max]) => ({ label: String(label), count: rows.filter(row => row.duration >= Number(min) && row.duration < Number(max)).length }));
-  return <CartesianChart kind="bar" title="Latency distribution" description="All synthetic attempts, including errors. Lower-inclusive, upper-exclusive duration buckets." unit="requests" data={data} series={[{ key: "count", label: "Attempts", color: "chart-2" }]} />;
-}
+export function ErrorDemo({ rows = requests }: { rows?: AIRequest[] }) { return <CartesianChart {...chartSamples["ai-errors"](rows)} />; }
+export function ThroughputDemo({ rows = requests }: { rows?: AIRequest[] }) { return <CartesianChart {...chartSamples["ai-throughput"](rows)} />; }
+export function HistogramDemo({ rows = requests }: { rows?: AIRequest[] }) { return <CartesianChart {...chartSamples["ai-distribution"](rows)} />; }
 export function EvaluationDemo() { return <Heatmap title="Evaluation scorecard" description="Synthetic fixed benchmark v1, 200 cases per configuration. Pass percentages; not model rankings." columns={["Correctness", "Grounding", "Instructions", "Safety"]} rows={evaluationRows} />; }
-export function RetrievalDemo() { return <CartesianChart title="Retrieval quality" description="Synthetic fixed RAG benchmark v1, 200 cases. Mean normalized metrics shown as percentages." kind="bar" unit="%" domain={[0, 100]} data={retrievalRows} series={[{ key: "precision", label: "Context precision", color: "chart-1" }, { key: "recall", label: "Context recall", color: "chart-2" }, { key: "faithfulness", label: "Faithfulness", color: "chart-3" }]} />; }
+export function RetrievalDemo() { return <CartesianChart {...chartSamples["ai-retrieval"]()} />; }
 export function TradeoffDemo() { return <ScatterPlot title="Cost vs. quality" description="Synthetic configurations on the same 200-case benchmark. Compare equal workloads; lower cost and higher score are preferable." xLabel="USD / 1,000 requests" yLabel="Evaluation pass %" data={[{ label: "Scout", x: 2.1, y: 82 }, { label: "Reasoner", x: 8.6, y: 94 }, { label: "Composer", x: 5.4, y: 87 }]} />; }
-export function AgentDemo() { return <CartesianChart title="Agent completion stages" description="Synthetic cohort of 100 runs. Each later stage is a subset of the previous stage; counts are not independent tool calls." kind="bar" unit="runs" data={[{ label: "Started", count: 100 }, { label: "Planned", count: 94 }, { label: "Tool OK", count: 87 }, { label: "Complete", count: 79 }]} series={[{ key: "count", label: "Runs reaching stage", color: "chart-1" }]} />; }
+export function AgentDemo() { return <CartesianChart {...chartSamples["ai-agents"]()} />; }
 
 export function AIAnalytics() {
   const [period, setPeriod] = useState("14");

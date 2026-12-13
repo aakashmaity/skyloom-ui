@@ -1,6 +1,7 @@
 "use client";
+import { tokenDefaults } from "../generated/tokens";
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
-import { Icon } from "./icon";
+import { ARROWS_OUT_LINE_HORIZONTAL } from "../imageConfig";
 import { Button } from "./button";
 import { useAnimationActivity } from "./motion";
 import { cn } from "../lib/utils";
@@ -15,7 +16,7 @@ export function Compare({ before, after, beforeLabel = "Before", afterLabel = "A
   useEffect(() => {
     if (!autoplay || paused || dragging || !activity.enabled || controlled !== undefined) return;
     let frame = 0; const start = performance.now();
-    const tick = (time: number) => { const next = 50 + Math.sin((time - start) / 1500) * 45; setInternal(next); latest.current?.(next); frame = requestAnimationFrame(tick); };
+    const tick = (time: number) => { const next = 50 + Math.sin((time - start) / tokenDefaults.durationCompare) * 45; setInternal(next); latest.current?.(next); frame = requestAnimationFrame(tick); };
     frame = requestAnimationFrame(tick); return () => cancelAnimationFrame(frame);
   }, [autoplay, paused, dragging, activity.enabled, controlled]);
   function move(event: React.PointerEvent<HTMLDivElement>) {
@@ -27,7 +28,7 @@ export function Compare({ before, after, beforeLabel = "Before", afterLabel = "A
   return <div className={cn("grid gap-control", className)}><div ref={activity.ref} data-variant={variant} data-dragging={dragging && activity.enabled} data-orientation={orientation} className="sky-compare sky-advanced-surface relative isolate h-chart overflow-hidden" onPointerDown={event => { pointer.current = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId); setDragging(true); setPaused(true); move(event); }} onPointerMove={move} onPointerUp={event => { if (pointer.current === event.pointerId) { setDragging(false); pointer.current = null; event.currentTarget.releasePointerCapture(event.pointerId); } }} onPointerCancel={() => { setDragging(false); pointer.current = null; }}>
     <div className="absolute inset-0" aria-label={afterLabel} inert>{after}</div><div className="absolute inset-0" aria-label={beforeLabel} inert style={{ clipPath: orientation === "horizontal" ? `inset(0 ${100 - value}% 0 0)` : `inset(0 0 ${100 - value}% 0)` }}>{before}</div>
     <span className="pointer-events-none absolute start-control top-control rounded-control bg-card p-control text-caption text-card-foreground">{beforeLabel}</span><span className="pointer-events-none absolute end-control bottom-control rounded-control bg-card p-control text-caption text-card-foreground">{afterLabel}</span>
-    <div className="sky-compare-divider pointer-events-none absolute" style={(orientation === "horizontal" ? { left: `${value}%`, top: 0, height: "100%" } : { top: `${value}%`, left: 0, width: "100%" }) as CSSProperties}><span className="sky-compare-handle absolute flex size-touch items-center justify-center rounded-capsule bg-card text-card-foreground shadow-floating"><Icon name="compare" className={orientation === "vertical" ? "rotate-90" : undefined} /></span>{variant === "modern" && dragging && activity.enabled && [0, 1, 2, 3, 4, 5].map(index => <i key={index} aria-hidden="true" className="sky-compare-particle" style={{ "--sky-index": index } as CSSProperties} />)}</div>
+    <div className="sky-compare-divider pointer-events-none absolute" style={(orientation === "horizontal" ? { left: `${value}%`, top: 0, height: "100%" } : { top: `${value}%`, left: 0, width: "100%" }) as CSSProperties}><span className="sky-compare-handle absolute flex size-touch items-center justify-center rounded-capsule bg-card text-card-foreground shadow-floating"><ARROWS_OUT_LINE_HORIZONTAL className={orientation === "vertical" ? "rotate-90" : undefined} /></span>{variant === "modern" && dragging && activity.enabled && [0, 1, 2, 3, 4, 5].map(index => <i key={index} aria-hidden="true" className="sky-compare-particle" style={{ "--sky-index": index } as CSSProperties} />)}</div>
   </div><label className="flex min-w-0 items-center gap-control text-caption"><span>Compare {beforeLabel} and {afterLabel}</span><input aria-label={`Compare ${beforeLabel} and ${afterLabel}`} type="range" min={0} max={100} value={value} className="sky-focus min-h-touch min-w-0 flex-1 accent-primary" onFocus={() => setPaused(true)} onChange={event => change(Number(event.target.value))} /></label>{autoplay && <Button variant="outline" onClick={() => setPaused(!paused)}>{paused ? "Play comparison" : "Pause comparison"}</Button>}</div>;
 }
 export const CompareSlider = Compare;

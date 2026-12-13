@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { AnimationBoundary, Button, Input, Label, SelectField, Switch, cn } from "skyloom-ui";
-import { titleCase, type PlaygroundDefinition } from "./playground-model";
+import { titleCase, usageSnippet, type PlaygroundDefinition } from "./playground-model";
 
 export function ComponentPlayground({ name, definition }: { name: string; definition: PlaygroundDefinition }) {
   const id = useId();
@@ -44,8 +44,8 @@ export function ComponentPlayground({ name, definition }: { name: string; defini
     {width === "narrow" && <p className="text-caption text-muted-foreground">The container is narrower; responsive breakpoints still follow your browser window.</p>}
     <details className="min-w-0 rounded-control bg-muted p-inline">
       <summary className="sky-focus cursor-pointer rounded-control text-label font-medium">Selected configuration code</summary>
-      <div className="mt-stack flex flex-wrap items-center justify-between gap-control"><span className="text-caption text-muted-foreground">Standalone React example</span><Button variant="outline" size="sm" onClick={copy}>{copyState}</Button></div>
-      <pre tabIndex={0} aria-label={`${name} configuration code`} className="sky-focus mt-stack max-w-full overflow-x-auto text-caption leading-body"><code>{source}</code></pre>
+      <div className="mt-stack flex flex-wrap items-center justify-between gap-control"><span className="text-caption text-muted-foreground">Copy includes all required imports</span><Button variant="outline" size="sm" onClick={copy}>{copyState}</Button></div>
+      <pre tabIndex={0} aria-label={`${name} configuration code`} className="sky-focus mt-stack max-w-full overflow-x-auto text-caption leading-body"><code>{usageSnippet(source)}</code></pre>
     </details>
     <span role="status" className="sr-only">{copyState === "Copied" ? "Configuration copied to clipboard." : ""}</span>
   </section>;

@@ -43,3 +43,7 @@ npm publish --workspace skyloom-ui --access public
 ```
 
 Only the library is published. See the [package README](packages/sky-ui/README.md) and [guide](packages/sky-ui/GUIDE.md) for usage.
+
+## Component research
+
+The [shadcn and AI Elements audit](docs/shadcn-component-audit.md) maps the current 66-component and 21-pattern catalogs to Skyloom, explains the new controls and variants, and records visual measurements and compatibility differences. Usage and integration details are in the [package guide](packages/sky-ui/GUIDE.md).

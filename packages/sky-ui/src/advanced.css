@@ -18,7 +18,7 @@
   .sky-cover-beams { background: repeating-linear-gradient(0deg, transparent 0, transparent var(--sky-space-sm), var(--primary) var(--sky-space-sm), transparent calc(var(--sky-space-sm) + var(--sky-stroke))); opacity: .2; }
   .sky-cover[data-running="true"]:is(:hover,:focus-within) .sky-cover-beams { animation: sky-cover-flow var(--sky-duration-cover) linear infinite; }
   @keyframes sky-cover-flow { to { translate: 25% 0; } }
-  .sky-flap { display: inline-block; min-width: 1ch; border: var(--sky-stroke) solid var(--border); border-radius: var(--sky-radius-control); padding: var(--sky-space-xs); background: var(--secondary); font-family: var(--sky-font-mono); transition: transform var(--sky-duration-enter); }
+  .sky-flap { display: inline-block; min-width: var(--sky-flap-width); border: var(--sky-stroke) solid var(--border); border-radius: var(--sky-radius-control); padding: var(--sky-space-xs); background: var(--secondary); font-family: var(--sky-font-mono); transition: transform var(--sky-duration-enter); }
   .sky-word-reveal { transition: opacity var(--sky-duration-enter); }
   .sky-colourful[data-running="true"] > span { display: inline-block; animation: sky-color-float var(--sky-duration-orbit) ease-in-out infinite; animation-delay: calc(var(--sky-index) * var(--sky-duration-fast)); }
   @keyframes sky-color-float { 50% { translate: 0 calc(-1 * var(--sky-space-xs)); } }
@@ -60,7 +60,7 @@
   .sky-loader-symbol { width: calc(var(--sky-loader-dot-size) * 2); height: calc(var(--sky-loader-dot-size) * 2); }
   .sky-loader[data-running="true"][data-variant="dots"] .sky-loader-dot { animation: sky-dot-bounce var(--sky-duration-loading) var(--sky-ease) infinite; animation-delay: calc(var(--sky-index) * var(--sky-duration-fast)); }
   .sky-loader[data-running="true"][data-variant="sliding-dots"] .sky-loader-dot { animation: sky-dot-slide var(--sky-duration-loading) var(--sky-ease) infinite; animation-delay: calc(var(--sky-index) * var(--sky-duration-fast)); }
-  .sky-loader[data-running="true"] .sky-loader-path { stroke-dasharray: 1; animation: sky-path-draw var(--sky-duration-loading) ease-in-out infinite alternate; }
+  .sky-loader[data-running="true"] .sky-loader-symbol { animation: sky-pulse var(--sky-duration-loading) ease-in-out infinite alternate; }
   .sky-loader[data-running="true"] .sky-loader-glitch { animation: sky-glitch var(--sky-duration-orbit) steps(1) infinite; }
   .sky-loader[data-running="true"] .sky-loader-shimmer { animation: sky-pulse var(--sky-duration-loading) ease-in-out infinite alternate; }
   @keyframes sky-dot-bounce { 50% { translate: 0 var(--sky-space-sm); opacity: var(--sky-opacity-disabled); } }

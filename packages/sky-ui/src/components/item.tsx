@@ -1,0 +1,15 @@
+import type { ComponentPropsWithRef } from "react";
+import { cn } from "../lib/utils";
+
+export type ItemProps = ComponentPropsWithRef<"div"> & { variant?: "default" | "outline" | "muted" | "accent"; size?: "default" | "sm" | "xs" };
+export function Item({ className, variant = "default", size = "default", ...props }: ItemProps) {
+  return <div data-slot="item" data-size={size} data-variant={variant} className={cn("group/item flex w-full flex-wrap items-center rounded-lg border text-label transition-colors duration-quick outline-none focus-visible:border-ring focus-visible:ring-[length:var(--sky-indicator)] focus-visible:ring-ring/[var(--sky-alpha-50)] [a]:transition-colors [a]:hover:bg-muted", { default: "gap-action px-inline py-action", sm: "gap-action px-inline py-action", xs: "gap-control px-action py-control in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0" }[size], { default: "", outline: "border-border", muted: "bg-muted text-foreground", accent: "bg-accent text-accent-foreground" }[variant], className)} {...props} />;
+}
+export function ItemGroup({ className, ...props }: ComponentPropsWithRef<"div">) { return <div data-slot="item-group" className={cn("group/item-group flex w-full flex-col gap-unit has-data-[size=sm]:gap-action has-data-[size=xs]:gap-control", className)} {...props} />; }
+export function ItemMedia({ className, variant="default", ...props }: ComponentPropsWithRef<"div"> & {variant?: "default" | "image" | "icon"}) { return <div data-slot="item-media" data-variant={variant} className={cn("flex shrink-0 items-center justify-center gap-control group-has-data-[slot=item-description]/item:translate-y-fine group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none", variant === "image" && "size-row overflow-hidden rounded-sm group-data-[size=sm]/item:size-field group-data-[size=xs]/item:size-field-xs [&_img]:size-full [&_img]:object-cover", className)} {...props} />; }
+export function ItemContent({ className, ...props }: ComponentPropsWithRef<"div">) { return <div data-slot="item-content" className={cn("flex flex-1 flex-col gap-micro group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none", className)} {...props} />; }
+export function ItemTitle({ className, ...props }: ComponentPropsWithRef<"h3">) { return <h3 data-slot="item-title" className={cn("line-clamp-1 flex w-fit items-center gap-control text-label leading-snug font-medium underline-offset-(--sky-space-xs)", className)} {...props} />; }
+export function ItemDescription({ className, ...props }: ComponentPropsWithRef<"p">) { return <p data-slot="item-description" className={cn("line-clamp-2 text-left text-label leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-caption [&>a]:underline [&>a]:underline-offset-(--sky-space-xs) [&>a:hover]:text-primary", className)} {...props} />; }
+export function ItemActions({ className, ...props }: ComponentPropsWithRef<"div">) { return <div data-slot="item-actions" className={cn("flex items-center gap-control", className)} {...props} />; }
+
+export { ItemSeparator, ItemHeader, ItemFooter } from "./item-parts";

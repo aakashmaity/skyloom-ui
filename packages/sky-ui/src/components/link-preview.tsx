@@ -1,8 +1,9 @@
 "use client";
+import { tokenDefaults } from "../generated/tokens";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Button } from "./button";
-import { Icon } from "./icon";
+import { MAGNIFYING_GLASS } from "../imageConfig";
 import { Skeleton } from "./loading";
 
 export type LinkPreviewData = { title?: string; description?: string; image?: string };
@@ -28,7 +29,11 @@ export function LinkPreview(props: LinkPreviewProps) {
     setData(props.preview); setError(false);
     if (!open || !props.provider || props.provider === "static") return;
     let parsed: URL;
-    try { parsed = new URL(props.href); if (!/^https?:$/.test(parsed.protocol)) throw new Error(); } catch { setError(true); return; }
+    try {
+      const local = props.provider === "custom" && props.href.startsWith("/");
+      parsed = new URL(props.href, local ? window.location.origin : undefined);
+      if (!/^https?:$/.test(parsed.protocol) || (local && parsed.origin !== window.location.origin)) throw new Error();
+    } catch { setError(true); return; }
     if (!resolverIds.has(resolver)) resolverIds.set(resolver, ++nextResolver);
     const key = `${resolverIds.get(resolver)}:${parsed.href}`;
     const cached = cache.get(key);
@@ -51,7 +56,7 @@ export function LinkPreview(props: LinkPreviewProps) {
     entry.promise.then(value => { clearTimeout(timeout); if (current) setData(value); }, () => { clearTimeout(timeout); if (current) setError(true); });
     return () => { current = false; clearTimeout(timeout); entry!.subscribers--; if (!entry!.subscribers) { entry!.controller.abort(); if (pending.get(key) === entry) pending.delete(key); } };
   }, [open, props.href, props.preview, props.provider, resolver]);
-  const enter = () => { clearTimeout(hover.current); hover.current = setTimeout(() => setOpen(true), 200); };
-  const leave = () => { clearTimeout(hover.current); hover.current = setTimeout(() => setOpen(false), 250); };
-  return <span className={props.className}><Popover open={open} onOpenChange={setOpen}><span className="inline-flex items-center gap-control" onMouseEnter={enter} onMouseLeave={leave}><a href={props.href} className="sky-link sky-focus text-primary underline" onFocus={enter}>{props.children}</a><PopoverTrigger asChild><Button size="icon" variant="ghost" aria-label={`Preview ${props.href}`}><Icon name="search" /></Button></PopoverTrigger></span><PopoverContent onOpenAutoFocus={event => event.preventDefault()} onMouseEnter={() => clearTimeout(hover.current)} onMouseLeave={leave} aria-label="Link preview">{error ? <p role="status" className="text-label">Preview unavailable. You can still open the link.</p> : !data ? <div role="status" aria-label="Loading preview"><Skeleton className="h-preview" /></div> : <div className="grid gap-control">{data.image && <img src={data.image} alt="Website preview" className="max-h-preview w-full rounded-control object-cover" onError={event => { event.currentTarget.hidden = true; }} />}<p className="font-medium">{data.title ?? props.href}</p>{data.description && <p className="text-label text-muted-foreground">{data.description}</p>}</div>}<a href={props.href} className="sky-focus mt-stack inline-flex min-h-touch items-center text-label text-primary underline">Open link</a></PopoverContent></Popover></span>;
+  const enter = () => { clearTimeout(hover.current); hover.current = setTimeout(() => setOpen(true), tokenDefaults.durationNormal); };
+  const leave = () => { clearTimeout(hover.current); hover.current = setTimeout(() => setOpen(false), tokenDefaults.durationPreviewClose); };
+  return <span className={props.className}><Popover open={open} onOpenChange={setOpen}><span className="inline-flex items-center gap-control" onMouseEnter={enter} onMouseLeave={leave}><a href={props.href} className="sky-link sky-focus text-primary underline" onFocus={enter}>{props.children}</a><PopoverTrigger asChild><Button size="icon" variant="ghost" aria-label={`Preview ${props.href}`}><MAGNIFYING_GLASS /></Button></PopoverTrigger></span><PopoverContent onOpenAutoFocus={event => event.preventDefault()} onMouseEnter={() => clearTimeout(hover.current)} onMouseLeave={leave} aria-label="Link preview">{error ? <p role="status" className="text-label">Preview unavailable. You can still open the link.</p> : !data ? <div role="status" aria-label="Loading preview"><Skeleton className="h-preview" /></div> : <div className="grid gap-control">{data.image && <img src={data.image} alt="Website preview" className="max-h-preview w-full rounded-control object-cover" onError={event => { event.currentTarget.hidden = true; }} />}<p className="font-medium">{data.title ?? props.href}</p>{data.description && <p className="text-label text-muted-foreground">{data.description}</p>}</div>}<a href={props.href} className="sky-focus mt-stack inline-flex min-h-touch items-center text-label text-primary underline">Open link</a></PopoverContent></Popover></span>;
 }

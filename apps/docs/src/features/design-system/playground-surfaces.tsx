@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "skyloom-ui";
+import * as glyphs from "skyloom-ui/imageConfig";
 import { Alert, AlertTitle, AlertDescription, Avatar, AvatarImage, AvatarFallback, Badge, Button, Card, CardHeader, CardTitle, CardDescription, FeatureCard, StatCard, InteractiveCard, Suggestions, ToolStatus, ShimmerText, TaskPlan, Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription, Popover, PopoverTrigger, PopoverContent, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, TooltipProvider, Tooltip, TooltipTrigger, TooltipContent, Tabs, TabsList, TabsTrigger, TabsContent, Accordion, AccordionItem, AccordionTrigger, AccordionContent, Progress, Skeleton, Spinner, EmptyState, Separator, Stack, ResponsiveGrid, Pagination, Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "skyloom-ui";
 import { appearanceStyles, cardStyles, playground } from "./playground-model";
 
@@ -10,10 +10,30 @@ function SuggestionPreview({ disabled }: { disabled: boolean }) { const [value, 
 const toolTitles = { short: "Search documents", long: "Search documents across the shared workspace and archived project collections" };
 const sides = ["top", "right", "bottom", "left"] as const;
 const statusLabels = { default: "Update", info: "Information", warning: "Needs review", success: "Saved", destructive: "Action failed" };
+const glyphNames = (Object.keys(glyphs) as (keyof typeof glyphs)[]).filter(name => name !== "CARET" && name !== "CARET_DOWN");
+
 export const surfacePlaygrounds = {
-  icon: playground({ choices: { name: ["chevron-down", "chevron-up", "chevron-right", "arrow-up", "arrow-down", "arrow-left", "check", "close", "grip", "more-horizontal"], context: ["button", "badge", "standalone"] }, imports: "Icon, Button, Badge",
-    render: ({ name, context }) => context === "button" ? <Button variant="outline"><Icon name={name} />Action</Button> : context === "badge" ? <Badge variant="secondary"><Icon name={name} />Status</Badge> : <Icon name={name} aria-label={name} />,
-    code: ({ name, context }) => context === "button" ? `<Button variant="outline"><Icon name="${name}" />Action</Button>` : context === "badge" ? `<Badge variant="secondary"><Icon name="${name}" />Status</Badge>` : `<Icon name="${name}" aria-label="${name}" />`,
+  icon: playground({
+    choices: {
+      name: ["CARET", ...glyphNames],
+      variant: ["regular", "thin", "light", "bold", "fill", "duotone", "normal", "filled"],
+      size: ["md", "xs", "sm", "lg"],
+      color: ["currentColor", "primary", "muted-foreground", "destructive", "success"],
+      context: ["button", "badge", "standalone"],
+    },
+    imports: ({ name, context }) => [
+      `import { ${name} } from "skyloom-ui/imageConfig";`,
+      context === "standalone" ? "" : `import { ${context === "button" ? "Button" : "Badge"} } from "skyloom-ui";`,
+    ].filter(Boolean).join("\n"),
+    render: ({ name, variant, size, color, context }) => {
+      const Glyph = glyphs[name];
+      const glyph = <Glyph variant={variant} size={size} color={color === "currentColor" ? color : `var(--${color})`} aria-label={context === "standalone" ? name : undefined} />;
+      return context === "button" ? <Button variant="outline">{glyph}Action</Button> : context === "badge" ? <Badge variant="secondary">{glyph}Status</Badge> : glyph;
+    },
+    code: ({ name, variant, size, color, context }) => {
+      const glyph = `<${name} variant="${variant}" size="${size}" color="${color === "currentColor" ? color : `var(--${color})`}"${context === "standalone" ? ` aria-label="${name}"` : ""} />`;
+      return context === "button" ? `<Button variant="outline">${glyph}Action</Button>` : context === "badge" ? `<Badge variant="secondary">${glyph}Status</Badge>` : glyph;
+    },
   }),
   card: playground({ choices: { variant: cardStyles }, imports: "Card, CardHeader, CardTitle, CardDescription",
     render: ({ variant }) => <Card variant={variant}><CardHeader><CardTitle>Your workspace</CardTitle><CardDescription>A surface for related information.</CardDescription></CardHeader></Card>,
@@ -81,7 +101,7 @@ export const surfacePlaygrounds = {
     code: ({ action }) => `<EmptyState title="No results" description="Try another search."${action === "visible" ? ' action={<Button>Clear filters</Button>}' : ""} />`,
   }),
   separator: playground({ choices: { orientation: ["horizontal", "vertical"] }, imports: "Separator",
-    render: ({ orientation }) => <div className="h-preview"><Separator orientation={orientation} /></div>, code: ({ orientation }) => `<div className="h-preview"><Separator orientation="${orientation}" /></div>`,
+    render: ({ orientation }) => <div className="grid h-preview place-items-center"><Separator orientation={orientation} /></div>, code: ({ orientation }) => `<div className="grid h-preview place-items-center"><Separator orientation="${orientation}" /></div>`,
   }),
   layout: playground({ choices: { composition: ["stack", "grid"] }, imports: "Stack, ResponsiveGrid, Card, CardHeader, CardTitle",
     render: ({ composition }) => { const Layout = composition === "stack" ? Stack : ResponsiveGrid; return <Layout>{["One", "Two", "Three"].map(title => <Card key={title}><CardHeader><CardTitle>{title}</CardTitle></CardHeader></Card>)}</Layout>; },

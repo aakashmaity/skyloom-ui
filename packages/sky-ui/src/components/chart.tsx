@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { useContext, useId, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
+import { ChartContext, ChartContainer as ConfiguredChart, ChartTooltipContent as ConfiguredTooltip } from "./chart-parts";
+export { ChartTooltip, ChartLegend, ChartLegendContent, ChartStyle, type ChartConfig } from "./chart-parts";
 import { cn } from "../lib/utils";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from "./table";
 import { Button } from "./button";
@@ -11,12 +13,20 @@ export type ChartSeries = { key: string; label: string; color: ChartColor };
 export type ChartDatum = { label: string } & Record<string, string | number | null>;
 const numberFormat = (value: number) => new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value);
 
-export function ChartContainer({ children, className, label }: { children: ReactElement; className?: string; label: string }) {
+export function ChartContainer(props: React.ComponentProps<typeof ConfiguredChart> | React.ComponentProps<typeof SimpleChart>) {return "config" in props ? <ConfiguredChart {...props}/> : <SimpleChart {...props}/>;}
+function SimpleChart({ children, className, label }: { children: ReactElement; className?: string; label: string }) {
   return <div aria-label={label} className={cn("sky-chart h-chart min-w-0 w-full text-caption", className)}><ResponsiveContainer width="100%" height="100%" minWidth={0}>{children}</ResponsiveContainer></div>;
 }
 
 type TooltipEntry = { name?: string | number; value?: string | number | (string | number)[]; color?: string };
-export function ChartTooltipContent({ active, payload, label, formatValue = numberFormat }: { active?: boolean; payload?: readonly TooltipEntry[]; label?: ReactNode; formatValue?: (value: number) => string }) {
+export function ChartTooltipContent(props: React.ComponentProps<typeof ConfiguredTooltip> | React.ComponentProps<typeof SimpleTooltip>) {
+  const chart = useContext(ChartContext);
+  if (chart && !("formatValue" in props)) {
+    return <ConfiguredTooltip {...props as React.ComponentProps<typeof ConfiguredTooltip>} />;
+  }
+  return <SimpleTooltip {...props as React.ComponentProps<typeof SimpleTooltip>} />;
+}
+function SimpleTooltip({ active, payload, label, formatValue = numberFormat }: { active?: boolean; payload?: readonly TooltipEntry[]; label?: ReactNode; formatValue?: (value: number) => string }) {
   if (!active || !payload?.length) return null;
   return <div className="sky-border grid gap-control rounded-control border-border bg-popover p-inline text-caption text-popover-foreground shadow-raised"><p className="font-medium">{label}</p>{payload.map((entry, index) => <div key={`${entry.name}-${index}`} className="flex items-center justify-between gap-panel"><span>{entry.name}</span><strong>{typeof entry.value === "number" ? formatValue(entry.value) : String(entry.value ?? "No data")}</strong></div>)}</div>;
 }

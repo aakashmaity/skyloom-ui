@@ -12,3 +12,5 @@ dist/
 playwright-report/
 test-results/
 coverage/
+packages/sky-ui/src/generated/phosphor/
+packages/sky-ui/src/generated/tokens.ts

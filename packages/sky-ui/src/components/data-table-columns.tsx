@@ -4,7 +4,7 @@ import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { Button } from "./button";
-import { Icon } from "./icon";
+import { ARROW_DOWN, ARROW_UP, CARET, DOTS_SIX_VERTICAL, DOTS_THREE } from "../imageConfig";
 import { Switch } from "./switch";
 import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription, SheetFooter, SheetClose } from "./sheet";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "./dropdown-menu";
@@ -51,9 +51,9 @@ export function ManagedColumnHead({ column, layout, change, style, pinned }: Omi
   const region = columnRegion(layout, column.id);
   return <th ref={ref} scope="col" data-column-id={column.id} data-pinned={pinned} style={style} className={cn("sky-table-cell px-inline py-control text-start text-label font-medium text-muted-foreground", isDropTarget && "sky-column-target")}>
     <div className="flex items-center gap-control">
-      <Button ref={handleRef} variant="ghost" size="icon" className="sky-drag-handle shrink-0" aria-label={`Move ${column.header} column`}><Icon name="grip" /></Button>
+      <Button ref={handleRef} variant="ghost" size="icon" className="sky-drag-handle shrink-0" aria-label={`Move ${column.header} column`}><DOTS_SIX_VERTICAL /></Button>
       <span className="min-w-0 wrap-break-word">{column.header}</span>
-      <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="ms-auto shrink-0" aria-label={`${column.header} column options`}><Icon name="more-horizontal" /></Button></DropdownMenuTrigger><DropdownMenuContent>
+      <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="ms-auto shrink-0" aria-label={`${column.header} column options`}><DOTS_THREE /></Button></DropdownMenuTrigger><DropdownMenuContent>
         <DropdownMenuItem disabled={column.enablePinning === false || region === "start"} onSelect={() => change({ type: "pin", id: column.id, region: "start" })}>Pin to start</DropdownMenuItem>
         <DropdownMenuItem disabled={column.enablePinning === false || region === "end"} onSelect={() => change({ type: "pin", id: column.id, region: "end" })}>Pin to end</DropdownMenuItem>
         <DropdownMenuItem disabled={region === "center"} onSelect={() => change({ type: "pin", id: column.id, region: "center" })}>Unpin</DropdownMenuItem>
@@ -70,7 +70,7 @@ function ColumnManagerRow({ column, layout, change }: Omit<LayoutProps, "columns
   const index = group.indexOf(column.id);
   return <li ref={ref} className={cn("sky-border grid gap-control rounded-control border-border bg-card p-control text-card-foreground", isDropTarget && "sky-column-target")}>
     <div className="flex items-center gap-control">
-      <Button ref={handleRef} variant="ghost" size="icon" className="sky-drag-handle shrink-0" aria-label={`Reorder ${column.header}`}><Icon name="grip" /></Button>
+      <Button ref={handleRef} variant="ghost" size="icon" className="sky-drag-handle shrink-0" aria-label={`Reorder ${column.header}`}><DOTS_SIX_VERTICAL /></Button>
       <span className="min-w-0 flex-1 wrap-break-word font-medium">{column.header}</span>
       <Switch aria-label={`Show ${column.header}`} checked={layout.visibility[column.id]} disabled={!canHide(column, layout)} onCheckedChange={visible => change({ type: "visibility", id: column.id, visible })} />
     </div>
@@ -78,10 +78,10 @@ function ColumnManagerRow({ column, layout, change }: Omit<LayoutProps, "columns
       <label className="flex min-w-0 flex-1 items-center gap-control text-label">Pin
         <span className="relative min-w-0 flex-1"><select aria-label={`Pin ${column.header}`} value={region} disabled={column.enablePinning === false} className="sky-focus sky-border sky-disabled min-h-touch w-full min-w-0 appearance-none rounded-control border-input bg-background ps-control pe-field text-body text-foreground tablet:min-h-field tablet:text-label" onChange={event => change({ type: "pin", id: column.id, region: event.target.value as ColumnRegion })}>
           <option value="center">Unpinned</option><option value="start">Start</option><option value="end">End</option>
-        </select><Icon name="chevron-down" className="pointer-events-none absolute end-control top-1/2 -translate-y-1/2 text-muted-foreground" /></span>
+        </select><CARET className="pointer-events-none absolute end-control top-1/2 -translate-y-1/2 text-muted-foreground" /></span>
       </label>
-      <Button size="icon" variant="ghost" aria-label={`Move ${column.header} up`} disabled={index === 0} onClick={() => change({ type: "move", id: column.id, target: group[index - 1] })}><Icon name="arrow-up" /></Button>
-      <Button size="icon" variant="ghost" aria-label={`Move ${column.header} down`} disabled={index === group.length - 1} onClick={() => change({ type: "move", id: column.id, target: group[index + 1] })}><Icon name="arrow-down" /></Button>
+      <Button size="icon" variant="ghost" aria-label={`Move ${column.header} up`} disabled={index === 0} onClick={() => change({ type: "move", id: column.id, target: group[index - 1] })}><ARROW_UP /></Button>
+      <Button size="icon" variant="ghost" aria-label={`Move ${column.header} down`} disabled={index === group.length - 1} onClick={() => change({ type: "move", id: column.id, target: group[index + 1] })}><ARROW_DOWN /></Button>
     </div>
   </li>;
 }
@@ -89,9 +89,9 @@ function ColumnManagerRow({ column, layout, change }: Omit<LayoutProps, "columns
 export function DataTableColumnManager({ columns, layout, change, reset, disabled }: LayoutProps & { reset: () => void; disabled?: boolean }) {
   const dragging = useRef(false);
   return <Sheet><SheetTrigger asChild><Button variant="outline" disabled={disabled}>Manage columns</Button></SheetTrigger>
-    <SheetContent side="left" className="flex flex-col overflow-hidden" onEscapeKeyDown={event => { if (dragging.current) event.preventDefault(); }}>
+    <SheetContent side="left" className="flex flex-col overflow-clip" onEscapeKeyDown={event => { if (dragging.current) event.preventDefault(); }}>
       <div className="grid shrink-0 gap-control"><SheetTitle>Manage columns</SheetTitle><SheetDescription>Drag to reorder, toggle visibility, or choose a pin position.</SheetDescription><p className="text-caption text-muted-foreground">{layout.order.filter(id => layout.visibility[id]).length} of {columns.length} visible &middot; Changes apply immediately</p></div>
-      <div className="min-h-0 flex-1 overflow-y-auto pe-control">
+      <div className="relative min-h-0 flex-1 overflow-y-auto pe-control">
       <ColumnDragScope columns={columns} layout={layout} change={change} dragging={dragging}>
         <div className="grid gap-panel">{(["start", "center", "end"] as const).map(region => <section key={region} aria-label={region === "center" ? "Unpinned columns" : `Pinned ${region} columns`}>
           <h3 className="mb-control text-caption font-semibold text-muted-foreground">{region === "center" ? "Unpinned" : `Pinned ${region}`}</h3>

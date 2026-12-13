@@ -1,15 +1,17 @@
 import { expect, test, type Locator } from "@playwright/test";
 
 async function centered(control: Locator, icon: Locator, square = true) {
-  const box = await control.boundingBox();
-  const glyph = await icon.boundingBox();
-  expect(box).not.toBeNull();
-  expect(glyph).not.toBeNull();
-  expect(Math.abs(glyph!.y + glyph!.height / 2 - box!.y - box!.height / 2)).toBeLessThan(1);
-  expect(glyph!.width).toBeGreaterThan(0);
-  if (square) expect(glyph!.width).toBeCloseTo(glyph!.height, 1);
-  expect(glyph!.x).toBeGreaterThanOrEqual(box!.x);
-  expect(glyph!.x + glyph!.width).toBeLessThanOrEqual(box!.x + box!.width);
+  const parent = await control.elementHandle();
+  const { box, glyph } = await icon.evaluate((el, container) => ({
+    box: container.getBoundingClientRect().toJSON(),
+    glyph: el.getBoundingClientRect().toJSON(),
+  }), parent);
+  await parent.dispose();
+  expect(Math.abs(glyph.y + glyph.height / 2 - box.y - box.height / 2)).toBeLessThan(1);
+  expect(glyph.width).toBeGreaterThan(0);
+  if (square) expect(glyph.width).toBeCloseTo(glyph.height, 1);
+  expect(glyph.x).toBeGreaterThanOrEqual(box.x);
+  expect(glyph.x + glyph.width).toBeLessThanOrEqual(box.x + box.width);
 }
 
 test("SVG disclosure stays aligned across fonts, themes, density, and reading direction", async ({ page }, info) => {
@@ -22,8 +24,9 @@ test("SVG disclosure stays aligned across fonts, themes, density, and reading di
   await page.getByRole("option", { name: "Long", exact: true }).click();
   const trigger = card.locator(".sky-disclosure");
   const icon = trigger.locator("svg");
+  await expect(icon).toHaveAttribute("data-glyph", "caret-down");
   const badge = trigger.locator("span").nth(1);
-  for (const theme of ["light", "dark", "sepia"]) for (const font of ["system", "inter", "editorial"]) for (const density of ["comfortable", "compact"]) for (const dir of ["ltr", "rtl"]) {
+  for (const theme of ["light", "dark", "sepia"]) for (const font of ["geist", "system", "inter", "editorial"]) for (const density of ["comfortable", "compact"]) for (const dir of ["ltr", "rtl"]) {
     await page.evaluate(settings => {
       Object.assign(document.documentElement.dataset, settings);
       document.documentElement.dir = settings.dir;
@@ -69,4 +72,24 @@ test("select and drawer SVGs align without changing control names or keyboard be
   await drawer.screenshot({ path: `.checks/icons-drawer-${info.project.name}.png` });
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Manage columns" })).toBeFocused();
+});
+
+test("the Phosphor playground renders explicit size, weight and color in a button", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Search components").fill("Icon");
+  const card = page.locator("#icon");
+  await card.getByRole("tab", { name: "Playground", exact: true }).click();
+  const action = card.getByRole("button", { name: "Action", exact: true });
+  const icon = action.locator("svg");
+  await expect(icon).toHaveAttribute("data-weight", "regular");
+  for (const [label, value] of [["Variant", "Filled"], ["Size", "Lg"], ["Color", "Destructive"]]) {
+    await card.getByRole("combobox", { name: label, exact: true }).click();
+    await page.getByRole("option", { name: value, exact: true }).click();
+  }
+  await expect(icon).toHaveAttribute("data-weight", "fill");
+  await expect(icon).toHaveCSS("width", "20px");
+  await expect(icon).toHaveCSS("height", "20px");
+  await centered(action, icon);
+  expect(await icon.evaluate(el => el.style.color)).toBe("var(--destructive)");
+  await expect(icon).toHaveAttribute("aria-hidden", "true");
 });

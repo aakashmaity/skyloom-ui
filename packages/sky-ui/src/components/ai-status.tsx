@@ -3,14 +3,18 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "./accordion";
 import { Badge } from "./badge";
-import { Button } from "./button";
+import { Button, type ButtonProps } from "./button";
 import { cn } from "../lib/utils";
 
 export type TaskStatus = "pending" | "running" | "complete" | "error";
 const statusLabels = { pending: "Pending", running: "Running", complete: "Complete", error: "Error" };
 
+export function Suggestion({ children, prompt, onSelect, ...props }: Omit<ButtonProps, "onSelect"> & { prompt?: string; onSelect?: (prompt: string) => void }) {
+  return <Button variant="outline" shape="pill" {...props} onClick={event => { props.onClick?.(event); if (!event.defaultPrevented) onSelect?.(prompt ?? (typeof children === "string" ? children : "")); }}>{children ?? prompt}</Button>;
+}
+
 export function Suggestions({ items, onSelect, disabled, className, ...props }: Omit<ComponentPropsWithRef<"div">, "onSelect" | "children"> & { items: readonly string[]; onSelect: (value: string) => void; disabled?: boolean }) {
-  return <div role="group" aria-label="Suggested prompts" className={cn("flex min-w-0 flex-wrap gap-control", className)} {...props}>{items.map((item, index) => <Button key={`${index}-${item}`} variant="outline" shape="pill" disabled={disabled} className="h-auto whitespace-normal py-control text-start" onClick={() => onSelect(item)}>{item}</Button>)}</div>;
+  return <div role="group" aria-label="Suggested prompts" className={cn("flex min-w-0 flex-wrap gap-control", className)} {...props}>{items.map((item, index) => <Suggestion key={`${index}-${item}`} disabled={disabled} className="h-auto whitespace-normal py-control text-start" onSelect={onSelect}>{item}</Suggestion>)}</div>;
 }
 
 export function ToolStatus({ title, status, children, open, defaultOpen = false, onOpenChange, className }: { title: string; status: TaskStatus; children: ReactNode; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; className?: string }) {

@@ -32,11 +32,11 @@ function PromptPreview({ variant, status, state }: { variant: typeof appearanceS
 }
 
 export const inputPlaygrounds = {
-  button: playground({ choices: { variant: buttonStyles, size: ["default", "sm", "lg", "icon"], shape: ["default", "pill", "square"], state: ["enabled", "disabled"] }, imports: "Button",
-    render: ({ variant, size, shape, state }) => <Button variant={variant} size={size} shape={shape} disabled={state === "disabled"} aria-label={size === "icon" ? "Add item" : undefined}>{size === "icon" ? "+" : "Continue"}</Button>,
-    code: ({ variant, size, shape, state }) => `<Button variant="${variant}" size="${size}" shape="${shape}"${state === "disabled" ? " disabled" : ""}${size === "icon" ? ' aria-label="Add item"' : ""}>${size === "icon" ? "+" : "Continue"}</Button>`,
+  button: playground({ choices: { variant: buttonStyles, size: ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"], shape: ["default", "pill", "square"], state: ["enabled", "disabled"] }, imports: "Button",
+    render: ({ variant, size, shape, state }) => <Button variant={variant} size={size} shape={shape} disabled={state === "disabled"} aria-label={size.startsWith("icon") ? "Add item" : undefined}>{size.startsWith("icon") ? "+" : "Continue"}</Button>,
+    code: ({ variant, size, shape, state }) => `<Button variant="${variant}" size="${size}" shape="${shape}"${state === "disabled" ? " disabled" : ""}${size.startsWith("icon") ? ' aria-label="Add item"' : ""}>${size.startsWith("icon") ? "+" : "Continue"}</Button>`,
   }),
-  input: field(false), textarea: field(true), "form-field": field(false),
+  input: field(false), textarea: field(true),
   checkbox: playground({ choices: { state: ["unchecked", "checked", "disabled"] }, imports: "Checkbox",
     render: ({ state }) => <label className="flex min-h-touch items-center gap-control"><Checkbox defaultChecked={state === "checked"} disabled={state === "disabled"} /> Email updates</label>,
     code: ({ state }) => `<label><Checkbox${state === "checked" ? " defaultChecked" : state === "disabled" ? " disabled" : ""} /> Email updates</label>`,
@@ -70,7 +70,7 @@ export const inputPlaygrounds = {
     render: ({ shortcut }) => <span>{shortcut === "combination" && <><Kbd>Shift</Kbd> + </>}<Kbd>Enter</Kbd></span>,
     code: ({ shortcut }) => `<span>${shortcut === "combination" ? "<Kbd>Shift</Kbd> + " : ""}<Kbd>Enter</Kbd></span>`,
   }),
-  message: playground({ choices: { variant: ["bubble", "plain"], from: ["user", "assistant", "system"], content: ["short", "long"] }, imports: "Message, MessageContent",
+  message: playground({ choices: { variant: ["bubble", "plain", "outline", "soft"], from: ["user", "assistant", "system"], content: ["short", "long"] }, imports: "Message, MessageContent",
     render: ({ variant, from, content }) => <Message variant={variant} from={from}><MessageContent>{content === "long" ? "This message checks how longer content wraps within the available space. ".repeat(8) : "A message in your workspace."}</MessageContent></Message>,
     code: ({ variant, from, content }) => `<Message variant="${variant}" from="${from}">\n  <MessageContent>${content === "long" ? "This message checks how longer content wraps within the available space. ".repeat(8) : "A message in your workspace."}</MessageContent>\n</Message>`,
   }),

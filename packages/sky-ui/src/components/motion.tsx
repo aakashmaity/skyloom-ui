@@ -1,5 +1,6 @@
 "use client";
 
+import { tokenDefaults } from "../generated/tokens";
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { MotionConfig } from "motion/react";
 
@@ -36,8 +37,8 @@ export function useMotionPolicy(motion: MotionPreference = "inherit") {
     const style = typeof document === "undefined" ? undefined : getComputedStyle(document.documentElement);
     const number = (name: string, fallback: number) => parseFloat(style?.getPropertyValue(name) ?? "") || fallback;
     const rawDuration = style?.getPropertyValue("--sky-duration-enter").trim();
-    const duration = number("--sky-duration-enter", 220) * (rawDuration?.endsWith("s") && !rawDuration.endsWith("ms") ? 1000 : 1);
-    return { duration: duration / 1000, stiffness: number("--sky-spring-stiffness", 180), damping: number("--sky-spring-damping", 18) };
+    const duration = number("--sky-duration-enter", tokenDefaults.durationEnter) * (rawDuration?.endsWith("s") && !rawDuration.endsWith("ms") ? 1000 : 1);
+    return { duration: duration / 1000, stiffness: number("--sky-spring-stiffness", tokenDefaults.springStiffness), damping: number("--sky-spring-damping", tokenDefaults.springDamping) };
   }, [themeKey]);
   return { settings, enabled: motion !== "none" && preference !== "none" && preference !== "reduced" && !reduced && !hidden && playing, visible: !hidden, playing, themeKey };
 }

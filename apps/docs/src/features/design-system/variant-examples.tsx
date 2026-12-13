@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Layers } from "lucide-react";
+import { STACK } from "skyloom-ui/imageConfig";
 import { Alert, AlertTitle, Badge, Button, ButtonGroup, Card, CardHeader, CardTitle, CardDescription, Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, FeatureCard, Input, Kbd, Message, MessageContent, PromptInput, Stack, StatCard, Tabs, TabsList, TabsTrigger, TabsContent } from "skyloom-ui";
 import type { Example } from "./examples";
 
@@ -15,7 +15,7 @@ function StatusDemo() {
   return <Stack><div className="flex flex-wrap gap-control"><Badge variant="info" shape="pill">Information</Badge><Badge variant="warning">Needs review</Badge><Badge variant="soft">Draft</Badge></div><Alert variant="info"><AlertTitle>Your export is being prepared.</AlertTitle></Alert><Alert variant="warning"><AlertTitle>Review the details before continuing.</AlertTitle></Alert></Stack>;
 }
 function FeatureDemo() {
-  return <FeatureCard title="Thoughtful foundations" description="A lightweight feature tile for dashboards, product pages, and bento layouts." icon={<Layers aria-hidden="true" className="shrink-0 size-icon" />} action={<Button asChild variant="soft"><a href="#tokens">Explore tokens</a></Button>} />;
+  return <FeatureCard title="Thoughtful foundations" description="A lightweight feature tile for dashboards, product pages, and bento layouts." icon={<STACK aria-hidden="true" className="shrink-0 size-icon" />} action={<Button asChild variant="soft"><a href="#tokens">Explore tokens</a></Button>} />;
 }
 function StatDemo() {
   return <StatCard variant="classic" label="Completed requests" value="12,840" trend="Up 12% this week" tone="success" description="Sample data for the current workspace." />;

@@ -2,8 +2,9 @@
 
 import { useId, useRef, type ComponentPropsWithRef, type FormEvent, type ReactNode } from "react";
 import { Button } from "./button";
-import { Label, Textarea, type TextareaProps } from "./fields";
-import { Spinner } from "./loading";
+import { InputGroup, InputGroupAddon, InputGroupTextarea } from "./input-group";
+import { Label, type TextareaProps } from "./fields";
+import { ARROW_UP, SQUARE } from "../imageConfig";
 import { cn } from "../lib/utils";
 
 export type PromptInputProps = Omit<ComponentPropsWithRef<"form">, "onSubmit" | "children"> & {
@@ -17,26 +18,30 @@ export type PromptInputProps = Omit<ComponentPropsWithRef<"form">, "onSubmit" | 
   submitLabel?: string;
   stopLabel?: string;
   tools?: ReactNode;
+  attachments?: ReactNode;
+  allowEmptySubmit?: boolean;
   variant?: "default" | "classic" | "modern";
   textareaProps?: Omit<TextareaProps, "value" | "defaultValue" | "onChange" | "disabled" | "children">;
 };
 
-export function PromptInput({ className, value, onValueChange, onSubmit, onStop, status = "ready", disabled = false, label = "Message", submitLabel = "Send message", stopLabel = "Stop response", tools, variant = "default", textareaProps, ...props }: PromptInputProps) {
+export function PromptInput({ className, value, onValueChange, onSubmit, onStop, status = "ready", disabled = false, label = "Message", submitLabel = "Send message", stopLabel = "Stop response", tools, attachments, allowEmptySubmit = false, variant = "default", textareaProps, ...props }: PromptInputProps) {
   const generatedId = useId();
   const composing = useRef(false);
   const busy = status === "submitted" || status === "streaming";
-  const { id = generatedId, onKeyDown, onCompositionStart, onCompositionEnd, ...inputProps } = textareaProps ?? {};
+  const { id = generatedId, className: textareaClassName, onKeyDown, onCompositionStart, onCompositionEnd, ...inputProps } = textareaProps ?? {};
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (disabled || busy || !value.trim()) return;
+    if (disabled || busy || (!allowEmptySubmit && !value.trim())) return;
     onSubmit(value.trim(), event);
   }
 
-  return <form className={cn("sky-border min-w-0 rounded-surface border-input bg-card p-inline text-card-foreground", { default: "", classic: "rounded-control shadow-raised", modern: "rounded-modal" }[variant], className)} {...props} onSubmit={submit}>
+  return <form className={cn("w-full min-w-0",className)} {...props} onSubmit={submit}>
     <fieldset disabled={disabled} className="grid min-w-0 gap-control">
+      <InputGroup className={cn("h-auto flex-col items-stretch rounded-2xl", variant === "classic" && "rounded-lg shadow-sm", variant === "modern" && "rounded-3xl bg-muted")}>
+      {attachments && <InputGroupAddon align="block-start">{attachments}</InputGroupAddon>}
       <Label htmlFor={id} className="sr-only">{label}</Label>
-      <Textarea placeholder="Write a message…" {...inputProps} id={id} value={value} onChange={event => onValueChange(event.target.value)}
+      <InputGroupTextarea className={cn("min-h-toolbar max-h-preview-wide w-full flex-auto resize-none border-0 bg-transparent px-inline py-action shadow-none focus-visible:ring-0 dark:bg-transparent",textareaClassName)} placeholder="Write a message…" {...inputProps} id={id} value={value} onChange={event => onValueChange(event.target.value)}
         onCompositionStart={event => { composing.current = true; onCompositionStart?.(event); }}
         onCompositionEnd={event => { composing.current = false; onCompositionEnd?.(event); }}
         onKeyDown={event => {
@@ -46,11 +51,12 @@ export function PromptInput({ className, value, onValueChange, onSubmit, onStop,
             event.currentTarget.form?.requestSubmit();
           }
         }} />
-      <div className="flex flex-wrap items-center justify-between gap-control">
+      <InputGroupAddon align="block-end" className="flex-wrap justify-between gap-control">
         <div className="flex min-w-0 flex-wrap items-center gap-control">{tools}</div>
-        {busy ? <Button variant="outline" disabled={disabled || !onStop} onClick={onStop}><Spinner />{stopLabel}</Button>
-          : <Button type="submit" disabled={disabled || !value.trim()}>{submitLabel}</Button>}
-      </div>
+        {busy ? <Button aria-label={stopLabel} size="icon-sm" shape="pill" disabled={disabled || !onStop} onClick={onStop}><SQUARE variant="filled" aria-hidden="true" className="size-inline"/></Button>
+          : <Button type="submit" aria-label={submitLabel} size="icon-sm" shape="pill" disabled={disabled || (!allowEmptySubmit && !value.trim())}><ARROW_UP aria-hidden="true"/></Button>}
+      </InputGroupAddon>
+      </InputGroup>
     </fieldset>
   </form>;
 }

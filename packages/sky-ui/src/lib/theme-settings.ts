@@ -6,6 +6,7 @@ export const themes: readonly ThemeDefinition[] = [
 ];
 export type FontProfileDefinition = { id: string; label: string };
 export const fontProfiles: readonly FontProfileDefinition[] = [
+  { id: "geist", label: "Geist" },
   { id: "system", label: "System font" },
   { id: "inter", label: "Inter" },
   { id: "editorial", label: "Editorial" },
@@ -18,7 +19,7 @@ export type ThemeSettings = {
   font: string;
   motion: "system" | "reduced" | "none";
 };
-export const defaultThemeSettings: ThemeSettings = { theme: "light", palette: "sage", appearance: "default", density: "comfortable", font: "system", motion: "system" };
+export const defaultThemeSettings: ThemeSettings = { theme: "light", palette: "neutral", appearance: "default", density: "comfortable", font: "geist", motion: "system" };
 
 /** Self-contained so the same resolver can run before hydration in ThemeScript. */
 export function initializeTheme(registry: readonly ThemeDefinition[], fonts: readonly FontProfileDefinition[], defaults: ThemeSettings, storagePrefix: string, override?: Partial<ThemeSettings>): ThemeSettings {

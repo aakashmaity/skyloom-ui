@@ -1,12 +1,13 @@
 "use client";
 
+import { tokenDefaults } from "../generated/tokens";
 import { useEffect, useRef, useState } from "react";
 import { useAnimationActivity, type MotionPreference } from "./motion";
 import { canvas2D, resolveCanvasColor, tokenLength } from "../lib/canvas-tokens";
 import { cn } from "../lib/utils";
 
 export type ImageGenerationLoaderProps = { loading?: boolean; effect?: "shimmer" | "wave" | "scale-wave" | "none"; easing?: "linear" | "ease-in-out"; text?: string; duration?: number; cellSize?: number; gap?: number; bandHeight?: number; colors?: readonly [string, string]; motion?: MotionPreference; className?: string };
-export function ImageGenerationLoader({ loading = true, effect = "shimmer", easing = "ease-in-out", text = "Generating", duration = 4000, cellSize, gap, bandHeight, colors = ["var(--primary)", "var(--info)"], motion, className }: ImageGenerationLoaderProps) {
+export function ImageGenerationLoader({ loading = true, effect = "shimmer", easing = "ease-in-out", text = "Generating", duration = tokenDefaults.durationOrbit, cellSize, gap, bandHeight, colors = ["var(--primary)", "var(--info)"], motion, className }: ImageGenerationLoaderProps) {
   const activity = useAnimationActivity(motion);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [available, setAvailable] = useState(true);
@@ -20,10 +21,10 @@ export function ImageGenerationLoader({ loading = true, effect = "shimmer", easi
     const mask = document.createElement("canvas"), maskCtx = canvas2D(mask);
     let width = 0, height = 0, frame = 0, start = 0, textPixels: Uint8ClampedArray | undefined;
     const a = resolveCanvasColor(node, firstColor), b = resolveCanvasColor(node, secondColor);
-    const cell = Math.max(1, cellSize && Number.isFinite(cellSize) ? cellSize : tokenLength(node, "--sky-loader-cell", 4));
-    const spacing = Math.max(0, gap !== undefined && Number.isFinite(gap) ? gap : tokenLength(node, "--sky-loader-gap", 2));
-    const band = Math.max(cell, bandHeight && Number.isFinite(bandHeight) ? bandHeight : tokenLength(node, "--sky-loader-band", 48));
-    const milliseconds = Number.isFinite(duration) && duration > 0 ? duration : 4000;
+    const cell = Math.max(1, cellSize && Number.isFinite(cellSize) ? cellSize : tokenLength(node, "--sky-loader-cell", tokenDefaults.loaderCell));
+    const spacing = Math.max(0, gap !== undefined && Number.isFinite(gap) ? gap : tokenLength(node, "--sky-loader-gap", tokenDefaults.loaderGap));
+    const band = Math.max(cell, bandHeight && Number.isFinite(bandHeight) ? bandHeight : tokenLength(node, "--sky-loader-band", tokenDefaults.loaderBand));
+    const milliseconds = Number.isFinite(duration) && duration > 0 ? duration : tokenDefaults.durationOrbit;
     function draw(time: number) {
       if (!ctx) return;
       if (!start) start = time;
@@ -61,7 +62,7 @@ export function ImageGenerationLoader({ loading = true, effect = "shimmer", easi
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       mask.width = width; mask.height = height;
       if (maskCtx) {
-        maskCtx.font = `600 ${Math.min(width / Math.max(text.length * .65, 1), band * .65)}px ${getComputedStyle(node).fontFamily}`;
+        maskCtx.font = `${tokenDefaults.weightSemibold} ${Math.min(width / Math.max(text.length * .65, 1), band * .65)}px ${getComputedStyle(node).fontFamily}`;
         maskCtx.textAlign = "center"; maskCtx.textBaseline = "middle";
         maskCtx.fillText(text.toUpperCase(), width / 2, height / 2);
         textPixels = maskCtx.getImageData(0, 0, width, height).data;

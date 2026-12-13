@@ -66,13 +66,13 @@ Choose a palette and appearance independently of light/dark mode. All settings b
 | Setting | Values | Default |
 | --- | --- | --- |
 | `data-theme` | `light`, `dark`, `sepia` (resolved theme) | `light` |
-| `data-palette` | `sage`, `ocean`, `violet`, `neutral` | `sage` |
+| `data-palette` | `neutral`, `sage`, `ocean`, `violet` | `neutral` |
 | `data-appearance` | `default`, `classic`, `modern` | `default` |
 | `data-density` | `comfortable`, `compact` | `comfortable` |
-| `data-font` | `system`, `inter`, `editorial`, registered custom profiles | `system` |
+| `data-font` | `geist`, `system`, `inter`, `editorial`, registered custom profiles | `geist` |
 | `data-motion` | `system`, `reduced`, `none` | `system` |
 
-Classic uses smaller surface corners. Modern uses softer corners and removes raised shadows. Omitting the new attributes preserves the original design. Component-level variants can override appearance for individual surfaces. The catalog at `/design-system` previews and persists these settings using the optional ThemeProvider.
+Classic uses smaller surface corners. Modern uses softer corners and removes raised shadows. Omitting the attributes selects the neutral palette and Geist. Component-level variants can override appearance for individual surfaces. The catalog at `/design-system` previews and persists these settings using the optional ThemeProvider.
 
 ### Theme preferences and typography
 
@@ -96,7 +96,7 @@ Render `<ThemeControls />` inside the provider, or use `useTheme()` in your own 
 
 Extend the exported `themes` registry with `{ id, label, colorScheme }` entries, retaining the built-in light/dark entries for system resolution. Define the matching `:root[data-theme="your-theme"]` semantic roles in CSS after the package stylesheet. Registration supplies a label and native color scheme; it does not generate a color palette. Keep background/foreground and status pairs accessible.
 
-Typography is independent of color and appearance. Components consume `--sky-font-body`, `--sky-font-heading`, and `--sky-font-mono` (Tailwind `font-body`, `font-heading`, `font-mono`). The legacy `--sky-font-family` remains the body fallback. System uses platform fonts; Inter uses `--sky-loaded-inter`; Editorial uses Inter for body and `--sky-loaded-serif` for headings. All profiles retain a monospace code font. Set these loader variables or override the semantic font roles to integrate other families. The package does not download fonts or depend on Next.js font loading.
+The stylesheet imports Geist and Geist Mono from Fontsource. Your bundler serves these variable fonts locally. The system profile uses platform fonts. Inter uses `--sky-loaded-inter` and Editorial adds `--sky-loaded-serif` for headings. Override `--sky-font-body`, `--sky-font-heading` or `--sky-font-mono` to supply other families.
 
 The catalog self-hosts Latin variable Inter and Source Serif 4 through `next/font/local`; font assets and their OFL licenses live in `src/app/fonts`. Unsupported glyphs use platform fallbacks. Add appropriate language subsets in the consuming app when needed.
 
@@ -129,19 +129,33 @@ Registry labels do not load font files. Existing System, Inter, and Editorial be
 
 The catalog now includes a Playground for every entry. Choose actual component props, compare options, narrow the preview container, reset, and copy a standalone example matching the current selection. Charts use focused synthetic fixtures in their playgrounds. Existing metric-specific demos remain in Preview.
 
-### Shared SVG icons
+### Phosphor icons
 
-`Icon` provides `chevron-down`, `chevron-up`, `chevron-right`, `arrow-up`, `arrow-down`, `arrow-left`, `check`, `close`, `grip`, and `more-horizontal`. Icons use a shared viewBox, currentColor, and the `--sky-icon` size token. SVG coordinates describe artwork; rendered dimensions come from theme tokens. Buttons, badges, tabs, menu items, and feature-card slots also normalize direct SVG children, including third-party icons. Icons stay centered and do not shrink beside wrapping text.
+Import named icons from `skyloom-ui/imageConfig`. `CARET` and `CARET_DOWN` point down. Use `CARET_LEFT`, `CARET_RIGHT` or `CARET_UP` for other directions. The package includes the artwork from [Phosphor Core](https://github.com/phosphor-icons/core), so consuming projects need no SVG loader or icon dependency.
 
 ```tsx
 import { Button, Icon } from "skyloom-ui";
+import { CARET, CHECK, DOTS_THREE } from "skyloom-ui/imageConfig";
 
-<Button variant="outline"><Icon name="check" />Save changes</Button>;
-<Button size="icon" aria-label="More options"><Icon name="more-horizontal" /></Button>;
-<Icon name="check" aria-label="Complete" />;
+export function IconExamples() {
+  return (
+    <>
+      <Button variant="outline"><CHECK variant="bold" size="sm" />Save</Button>
+      <Button size="icon" aria-label="More options"><DOTS_THREE /></Button>
+      <CARET color="var(--muted-foreground)" size="lg" variant="duotone" aria-label="Expand" />
+      <Icon name="chevron-down" variant="light" />
+    </>
+  );
+}
 ```
 
-Icons are decorative by default; label icon-only controls on the button. Use `aria-label` or `aria-labelledby` for a standalone meaningful icon. Native SVG props, refs, and `className` are forwarded. Directional navigation icons can use `rtl:rotate-180`. Disclosure arrows rotate with expanded state and honor the shared reduced-motion settings. Preview every icon and context in the catalog's Icon playground.
+| Prop | Values |
+| --- | --- |
+| `variant` | `thin`, `light`, `regular` (default), `bold`, `fill`, `duotone`. `normal` and `filled` are aliases for `regular` and `fill`. |
+| `size` | Omit for the surrounding control’s sizing. Use `xs`, `sm`, `md`, `lg`, a CSS length or a number to set both dimensions explicitly. |
+| `color` | Inherits the foreground by default. Pass a theme variable such as `var(--primary)` or a CSS color. |
+
+The existing `Icon` names resolve to the same Phosphor artwork. SVGs are decorative by default. Give an icon-only button its own accessible name. Use `aria-label` or `aria-labelledby` on standalone images. Refs, classes, styles and native SVG props pass through to the root SVG. Use the Icon playground to compare weights, colors, sizes and control contexts.
 
 ### Motion preferences
 
@@ -344,6 +358,32 @@ From this repository root, run `npm install`, then `npm run check` and `npm run 
 
 ## Advanced components
 
+### Choosing a variant
+
+Open the [component catalog](/#components) and select **Example** on a grouped card. For Chart, use **Dataset**. The choice updates the preview, code and initial playground settings. You can also search for an earlier example name such as “Line Tabs” or “Latency & TTFT” to open that option directly.
+
+| Component | Prop | Options | Default |
+| --- | --- | --- | --- |
+| `Navbar` | `behavior` | `floating`, `resize` | `floating` |
+| `RevealText` | `effect` | `typewriter`, `encrypted`, `generate`, `board` | `typewriter` |
+| `CyclingWords` | `effect` | `words`, `layout`, `container` | `words` |
+
+```tsx
+import { Navbar, RevealText, CyclingWords } from "skyloom-ui";
+
+export function WorkspaceIntro() {
+  return (
+    <>
+      <Navbar behavior="resize" items={[{ id: "home", label: "Home", href: "/" }]} />
+      <RevealText effect="generate" text="Welcome to your workspace" />
+      <CyclingWords effect="layout" words={["Organize", "Write", "Share"]} />
+    </>
+  );
+}
+```
+
+Earlier imports such as `ResizableNavbar`, `TypewriterEffect` and `FlipWords` still select their original behavior. When switching from `TextGenerateEffect` to `RevealText`, pass the original `words` string as `text` and set `effect="generate"`.
+
 The package exports the following theme-aware families. The `/design-system` catalog provides previews, variant comparison, editable configuration, copyable React examples, and animation pause/replay controls.
 
 | Family | Exports |
@@ -440,3 +480,130 @@ import { LinkPreview } from "skyloom-ui";
 Implement the example endpoint in your application and return `{ title?, description?, image? }`. Requests start on preview intent. The resolver receives an abort signal; the component caches successful results and ignores stale responses. Use supplied `preview` metadata for local previews, or explicitly choose `provider="microlink"` for the external service.
 
 The catalog exposes controlled/timed loading, looping, image-loader geometry/easing, and custom preview examples. Regression coverage includes IME submission, mocked Microlink requests, simultaneous comparison hydration, and responsive dragging with live reduced-motion changes.
+## Foundation controls and AI compositions
+
+The [component audit](https://github.com/aakashmaity/skyloom-ui/blob/main/docs/shadcn-component-audit.md) maps all 66 core components and 21 AI patterns to their public exports. Use the reference pages at `/docs/components` and `/docs/ai-elements` in the docs app for interactive examples.
+
+### Form and selection controls
+
+`NativeSelect` accepts native select props plus the same `variant` as `Input` and `Textarea`: `default`, `filled`, `classic`, `gradient`, `underline`, or `soft`. Use native `option`/`optgroup` or the exported `NativeSelectOption`/`NativeSelectOptGroup` wrappers. Native selection supports forms, required validation, multiple selection, and browser keyboard behavior.
+
+`FieldSet`, `FieldLegend`, `FieldGroup`, `Field`, `FieldContent`, `FieldLabel`, `FieldDescription`, and `FieldError` compose forms without requiring a form library. `Field` supports `vertical`, `horizontal`, and `responsive` orientation. Set `htmlFor`, `id`, `aria-describedby`, and `aria-invalid` explicitly. Existing `FormField` remains available.
+
+```tsx
+import { useId } from "react";
+import { Field, FieldLabel, FieldDescription, InputGroup, InputGroupAddon, InputGroupInput } from "skyloom-ui";
+
+export function WebsiteField() {
+  const id = useId();
+  return <Field>
+    <FieldLabel htmlFor={id}>Website</FieldLabel>
+    <InputGroup variant="outline">
+      <InputGroupAddon>https://</InputGroupAddon>
+      <InputGroupInput id={id} name="website" required aria-describedby={id + "-hint"} />
+    </InputGroup>
+    <FieldDescription id={id + "-hint"}>Your public website address.</FieldDescription>
+  </Field>;
+}
+```
+
+`InputGroup` supports `outline`, `soft`, and `underline`. Addons accept `inline-start`, `inline-end`, `block-start`, or `block-end`. Other parts are `InputGroupTextarea`, `InputGroupButton`, and `InputGroupText`. An addon does not replace an accessible input label.
+
+With the `options` prop, `Combobox` is a searchable single-choice selector. Supply `label` and `options: { value, label, keywords?, disabled? }[]`. Values must be unique. Use `value`/`onValueChange` for controlled selection or `defaultValue` for internal state. `name` adds a hidden form value. Search, disabled choices, Arrow keys, Home/End, Enter, IME composition, Escape, and focus return are supported. Use `NativeSelect` for browser form validation and reset. For custom filtering, multiple selections or chips, use the `items` API and compose `ComboboxInput`, `ComboboxContent`, `ComboboxList` and `ComboboxItem`.
+
+```tsx
+import { useState } from "react";
+import { Combobox } from "skyloom-ui";
+
+export function ModelChoice() {
+  const [model, setModel] = useState("fast");
+  return <Combobox label="Model" name="model" value={model} onValueChange={setModel}
+    options={[{ value: "fast", label: "Fast model" }, { value: "balanced", label: "Balanced model", keywords: ["quality"] }]} />;
+}
+```
+
+`Toggle` uses `pressed`/`onPressedChange` or `defaultPressed`. It accepts Button styles, sizes, disabled state, refs, and native button handlers. Its visible label should identify the same action whether pressed or unpressed. Preventing default in `onClick` cancels the toggle.
+
+### Content composition
+
+- `Collapsible`, `CollapsibleTrigger`, and `CollapsibleContent` expose Radix disclosure behavior, including `open`, `defaultOpen`, `onOpenChange`, `disabled`, and `asChild` where supported by the primitive.
+- `Item` accepts `default`, `outline`, `muted`, or `accent` and `size="default|sm"`. Compose `ItemGroup`, `ItemMedia`, `ItemContent`, `ItemTitle`, `ItemDescription`, and `ItemActions`. Place actual links/buttons inside the row for actions.
+- `AspectRatio ratio={16 / 9}` sizes a responsive media container. Invalid ratios fall back to 1. Supply accessible media inside it.
+- `DirectionProvider dir="rtl"` sets Radix direction context. Also set `dir="rtl"` on the DOM scope or document to control text and CSS direction; a provider alone does not set DOM direction.
+
+New existing-component styles: Button adds `warning`, `info`, `dashed`; Card adds `dashed`, `accent`; Message adds `outline`, `soft`. The default appearance now follows the neutral documentation theme. Import these through `skyloom-ui` or their component subpaths.
+
+### AI display and interaction
+
+These controls are provider-independent. The application supplies public display content and handles networking, authorization, storage, uploads, and execution.
+
+| Component | Main API | Behavior |
+| --- | --- | --- |
+| `Trace`, `TraceStep` | Trace `variant="default|outline|soft"`; step `title`, `status`, `description`, `open`, `defaultOpen`, `onOpenChange` | Ordered activity list; a step with children expands; statuses are `pending`, `running`, `complete`, `error` |
+| `Tool` | `title`, `status`, string `input`, string `output`, string `error`, disclosure props | Escaped text details; no tool execution or provider state adapter |
+| `Reasoning` | `summary`, `status`, `children`, disclosure props | Displays an application-provided public activity summary |
+| `Terminal` | string `output`, `title`, `status` | Scrollable output; no ANSI parser or command execution |
+| `Confirmation` | `title`, `description`, `status`, `onApprove`, `onDeny`, custom button labels, `disabled` | App-controlled `requested`, `pending`, `approved`, `denied`; pending disables both actions |
+| `Attachment`, `Attachments` | `name`, `mediaType`, `status`, `variant`, `onRemove`, `disabled` | File metadata and removal; `ready`, `uploading`, `error`; no upload transport |
+| `Sources` | `sources: { url, title?, description? }[]`, `variant="list|cards"`, disclosure props | Deduplicates normalized HTTP(S) URLs, excludes invalid/unsafe URLs, labels new-tab links |
+| `InlineCitation` | `source`, optional children and anchor props | HTTP(S) link; invalid URLs render non-interactive text |
+| `ContextUsage` | `usedTokens`, `maxTokens`, `label`, `variant="default|compact"` | Bounded percentage; nonpositive/unknown limit displays indeterminate progress |
+
+```tsx
+import { useState } from "react";
+import { Confirmation, Trace, TraceStep, Sources } from "skyloom-ui";
+
+export function Review() {
+  const [status, setStatus] = useState<"requested" | "approved" | "denied">("requested");
+  return <div className="grid gap-stack">
+    <Trace variant="outline">
+      <TraceStep title="Read documentation" status="complete">Found the component API.</TraceStep>
+    </Trace>
+    <Sources sources={[{ url: "https://ui.shadcn.com/docs", title: "Component documentation" }]} />
+    <Confirmation title="Use this suggestion?" status={status}
+      onApprove={() => setStatus("approved")} onDeny={() => setStatus("denied")} />
+  </div>;
+}
+```
+
+For real approvals, move to `pending` while saving the decision, associate it with the application request ID, and handle errors before advancing to `approved` or `denied`. The component does not deduplicate requests or grant execution permissions. Source labels, translated strings, model limits, attachment metadata, and streaming status are application data. Add a targeted live status announcement for streaming rather than making every token in a transcript a live region.
+
+
+## Expanded component reference
+
+Every core component has a `skyloom-ui/components/<slug>` entry point. The package root also exports the full set. Direction exposes `DirectionProvider`, Chart includes `ChartContainer` and `CartesianChart`, and Toast exposes `toast` and `Toaster`. Include one Toaster near your application root.
+
+- Use AlertDialog for a confirmation, Dialog for a focused form, Sheet for an edge panel and Drawer for drag gestures. Provide a title, description and dismissal action.
+- Calendar supports DayPicker selection modes. DatePicker wraps a single date in a popover. A named picker submits a local date. Set `value` and `onValueChange` to control selection.
+- Choose Command for a searchable action menu, Menubar for grouped commands and NavigationMenu for links. Use ContextMenu with an accessible trigger and an alternative visible action.
+- Resizable panels need a bounded parent. Supply percentages as strings. ScrollArea needs a constrained height. Carousel supports keyboard controls and touch dragging.
+- Use Field, InputGroup and Label for forms. InputOTP slots are zero-indexed. Questionnaire items use unique names and submit FormData. ToggleGroup accepts single or multiple selections.
+- Compose messages with Message, Bubble, Marker and Attachment. Use MessageScrollerProvider with a viewport, content and stable item IDs for scrollable transcripts.
+
+### AI imports
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { Chat, MessageScrollerItem, Message, MessageContent, PromptInput, Plan } from "skyloom-ui/ai-elements";
+
+export function ReportChat() {
+  const [draft, setDraft] = useState("");
+  const [messages, setMessages] = useState<string[]>([]);
+  return <>
+    <Chat>
+      {messages.map((text, index) => <MessageScrollerItem key={index} messageId={String(index)}>
+        <Message from="user"><MessageContent>{text}</MessageContent></Message>
+      </MessageScrollerItem>)}
+    </Chat>
+    <Plan title="Report" steps={[{ id: "review", title: "Review references", status: "pending" }]} />
+    <PromptInput value={draft} onValueChange={setDraft} onSubmit={text => {
+      setMessages(previous => [...previous, text]);
+      setDraft("");
+    }} />
+  </>;
+}
+```
+
+PromptInput accepts `attachments` and `tools` slots. Enable `allowEmptySubmit` only when the application has a valid file-only submission. Handle `onStop` during streaming. ModelSelector accepts model options and an optional second selector for effort. Plan, Queue, Task, Subagent and TestResults display the latest values from the application. StackTrace accepts structured frames and a selection callback. FileTree uses full paths for selection.

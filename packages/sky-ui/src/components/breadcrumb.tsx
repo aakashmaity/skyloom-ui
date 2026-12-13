@@ -1,9 +1,11 @@
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "../lib/utils";
-import { Icon } from "./icon";
+import { CARET_RIGHT } from "../imageConfig";
 export function Breadcrumb(props: ComponentPropsWithRef<"nav">) { return <nav aria-label="Breadcrumb" {...props} />; }
-export function BreadcrumbList({ className, ...props }: ComponentPropsWithRef<"ol">) { return <ol className={cn("flex flex-wrap items-center gap-control text-label text-muted-foreground", className)} {...props} />; }
-export function BreadcrumbItem({ className, ...props }: ComponentPropsWithRef<"li">) { return <li className={cn("inline-flex items-center gap-control", className)} {...props} />; }
-export function BreadcrumbLink({ className, ...props }: ComponentPropsWithRef<"a">) { return <a className={cn("sky-focus inline-flex min-h-touch items-center hover:text-foreground", className)} {...props} />; }
-export function BreadcrumbPage({ className, ...props }: ComponentPropsWithRef<"span">) { return <span aria-current="page" className={cn("text-foreground", className)} {...props} />; }
-export function BreadcrumbSeparator({ children = <Icon name="chevron-right" className="rtl:rotate-180" />, className, ...props }: ComponentPropsWithRef<"li">) { return <li aria-hidden="true" role="presentation" className={cn("sky-icon-slot inline-flex shrink-0 items-center justify-center", className)} {...props}>{children}</li>; }
+export function BreadcrumbList({ className, ...props }: ComponentPropsWithRef<"ol">) { return <ol data-slot="breadcrumb-list" className={cn("flex flex-wrap items-center gap-tight text-label wrap-break-word text-muted-foreground", className)} {...props} />; }
+export function BreadcrumbItem({ className, ...props }: ComponentPropsWithRef<"li">) { return <li data-slot="breadcrumb-item" className={cn("inline-flex items-center gap-micro", className)} {...props} />; }
+export function BreadcrumbLink({ className, ...props }: ComponentPropsWithRef<"a">) { return <a data-slot="breadcrumb-link" className={cn("transition-colors hover:text-foreground sky-focus", className)} {...props} />; }
+export function BreadcrumbPage({ className, ...props }: ComponentPropsWithRef<"span">) { return <span aria-current="page" data-slot="breadcrumb-page" className={cn("font-normal text-foreground", className)} {...props} />; }
+export function BreadcrumbSeparator({ children = <CARET_RIGHT className="rtl:rotate-180" />, className, ...props }: ComponentPropsWithRef<"li">) { return <li aria-hidden="true" role="presentation" data-slot="breadcrumb-separator" className={cn("inline-flex items-center [&>svg]:size-glyph-sm", className)} {...props}>{children}</li>; }
+
+export { BreadcrumbEllipsis } from "./breadcrumb-parts";

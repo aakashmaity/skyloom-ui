@@ -1,4 +1,5 @@
 "use client";
+import { tokenDefaults } from "../generated/tokens";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { motion as animated } from "motion/react";
 import { Button } from "./button";
@@ -9,19 +10,19 @@ import { cn } from "../lib/utils";
 
 const segments = (text: string) => Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), part => part.segment);
 export type TextEffectProps = { text: string; className?: string; duration?: number; motion?: MotionPreference; replayKey?: string | number };
-function RevealText({ text, className, duration = 1200, motion, replayKey, effect }: TextEffectProps & { effect: "encrypted" | "generate" | "typewriter" | "board" }) {
+export function RevealText({ text, className, duration = tokenDefaults.durationLoading, motion, replayKey, effect = "typewriter" }: TextEffectProps & { effect?: "encrypted" | "generate" | "typewriter" | "board" }) {
   const activity = useAnimationActivity<HTMLSpanElement>(motion), [count, setCount] = useState(0), [tick, setTick] = useState(0);
   const units = useMemo(() => effect === "generate" ? text.split(/(\s+)/) : segments(text), [text, effect]);
   const started = useRef(false), completed = useRef(false), elapsed = useRef(0);
-  useEffect(() => { setCount(0); elapsed.current = 0; started.current = false; completed.current = false; }, [text, replayKey]);
+  useEffect(() => { setCount(0); elapsed.current = 0; started.current = false; completed.current = false; }, [text, replayKey, effect]);
   useEffect(() => {
     if (!activity.enabled || completed.current) return;
     started.current = true;
     const start = performance.now() - elapsed.current;
-    const ms = Math.max(100, Number.isFinite(duration) ? duration : 1200);
+    const ms = Math.max(100, Number.isFinite(duration) ? duration : tokenDefaults.durationLoading);
     const timer = setInterval(() => { elapsed.current = performance.now() - start; const next = Math.min(units.length, Math.floor(elapsed.current / ms * units.length)); setCount(next); setTick(value => value + 1); if (next >= units.length) { completed.current = true; clearInterval(timer); } }, 40);
     return () => clearInterval(timer);
-  }, [activity.enabled, units.length, duration, text, replayKey]);
+  }, [activity.enabled, units.length, duration, text, replayKey, effect]);
   const shown = !activity.enabled ? units.length : count;
   return <span ref={activity.ref} className={cn("inline-block whitespace-pre-wrap", className)} aria-label={text}><span aria-hidden="true">{units.map((unit, index) => <span key={index} className={cn(effect === "board" && "sky-flap", effect === "generate" && "sky-word-reveal")} style={{ opacity: index < shown || effect === "encrypted" || effect === "board" ? 1 : 0, transform: effect === "board" && index >= shown ? "rotateX(70deg)" : undefined }}>{index < shown ? unit : effect === "encrypted" && !/\s/.test(unit) ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[(index * 7 + tick * 13) % 36] : unit}</span>)}{effect === "typewriter" && activity.enabled && !completed.current && <span className="sky-text-cursor">|</span>}</span></span>;
 }
@@ -31,9 +32,9 @@ export const TypewriterEffect = (props: TextEffectProps) => <RevealText {...prop
 export const TextFlippingBoard = (props: TextEffectProps) => <RevealText {...props} effect="board" />;
 
 export type FlipWordsProps = { words: readonly string[]; interval?: number; className?: string; motion?: MotionPreference; text?: string };
-function CyclingWords({ words, interval = 3000, className, motion, text, effect }: FlipWordsProps & { effect: "words" | "layout" | "container" }) {
+export function CyclingWords({ words, interval = tokenDefaults.durationCycle, className, motion, text, effect = "words" }: FlipWordsProps & { effect?: "words" | "layout" | "container" }) {
   const activity = useAnimationActivity<HTMLDivElement>(motion), [index, setIndex] = useState(0), [playing, setPlaying] = useState(true), [revision, setRevision] = useState(0);
-  useEffect(() => { if (!activity.enabled || !playing || words.length < 2) return; const timer = setInterval(() => setIndex(value => (value + 1) % words.length), Math.max(300, Number.isFinite(interval) ? interval : 3000)); return () => clearInterval(timer); }, [activity.enabled, playing, words.length, interval]);
+  useEffect(() => { if (!activity.enabled || !playing || words.length < 2) return; const timer = setInterval(() => setIndex(value => (value + 1) % words.length), Math.max(300, Number.isFinite(interval) ? interval : tokenDefaults.durationCycle)); return () => clearInterval(timer); }, [activity.enabled, playing, words.length, interval]);
   const value = words[index % Math.max(1, words.length)] ?? "";
   return <div ref={activity.ref} className={cn("flex flex-wrap items-center gap-control", className)}>{text && <span>{text}</span>}<animated.span layout={effect !== "words" && activity.enabled} className={cn("inline-block overflow-hidden", effect === "container" && "rounded-control bg-secondary px-inline py-control")}><animated.span key={`${index}-${revision}`} initial={activity.enabled ? { y: "75%", opacity: 0, rotateX: -45 } : false} animate={{ y: "0%", opacity: 1, rotateX: 0 }} transition={{ duration: activity.enabled ? .3 : 0 }} className="inline-block">{value}</animated.span></animated.span>{words.length > 1 && <span className="inline-flex gap-control"><Button size="sm" variant="ghost" onClick={() => setPlaying(!playing)}>{playing ? "Pause words" : "Play words"}</Button><Button size="sm" variant="ghost" onClick={() => { setIndex(0); setRevision(value => value + 1); }}>Replay words</Button></span>}</div>;
 }
@@ -58,7 +59,7 @@ export function CanvasText({ text, className, motion }: TextEffectProps) {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, rect.width, rect.height);
       const style = getComputedStyle(element); ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`; ctx.textBaseline = "middle"; ctx.fillStyle = color; ctx.fillText(text, 0, rect.height / 2, rect.width);
       ctx.globalCompositeOperation = "source-atop"; ctx.strokeStyle = accent; ctx.lineWidth = rect.height / 8;
-      for (let i = -2; i < 8; i++) { const x = i * rect.width / 5 + Math.sin(time / 1200) * rect.width / 5; ctx.beginPath(); ctx.moveTo(x, 0); ctx.bezierCurveTo(x + rect.height, rect.height / 3, x - rect.height, rect.height * .7, x, rect.height); ctx.stroke(); }
+      for (let i = -2; i < 8; i++) { const x = i * rect.width / 5 + Math.sin(time / tokenDefaults.durationLoading) * rect.width / 5; ctx.beginPath(); ctx.moveTo(x, 0); ctx.bezierCurveTo(x + rect.height, rect.height / 3, x - rect.height, rect.height * .7, x, rect.height); ctx.stroke(); }
       ctx.globalCompositeOperation = "source-over";
       if (activity.enabled) frame = requestAnimationFrame(draw);
     };

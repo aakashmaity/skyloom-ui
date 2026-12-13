@@ -1,6 +1,8 @@
 "use client";
 
-import { CartesianChart, DonutChart, Heatmap, ScatterPlot, DataTable, Table, TableCaption, TableHeader, TableRow, TableHead, TableBody, TableCell, type ChartSeries } from "skyloom-ui";
+import { CartesianChart, DonutChart, Heatmap, ScatterPlot, DataTable, Table, TableCaption, TableHeader, TableRow, TableHead, TableBody, TableCell, type ChartSeries, type CartesianChartProps } from "skyloom-ui";
+import { chartSamples } from "./chart-samples";
+import { requests } from "./ai-data";
 import { playground } from "./playground-model";
 
 const rows = [{ id: "1", name: "Design review", status: "Complete" }, { id: "2", name: "Documentation", status: "In progress" }, { id: "3", name: "Release", status: "Pending" }];
@@ -10,6 +12,18 @@ const series: ChartSeries[] = [{ key: "input", label: "Input", color: "chart-1" 
 const donutData = [{ label: "Design", value: 60, color: "chart-1" as const }, { label: "Engineering", value: 40, color: "chart-2" as const }];
 const scatterData = [{ label: "Fast", x: 10, y: 60 }, { label: "Balanced", x: 20, y: 85 }, { label: "Thorough", x: 40, y: 95 }];
 const heatRows = [{ label: "Model A", values: [80, 95] }, { label: "Model B", values: [90, null] }];
+
+function cartesian(sample: CartesianChartProps) {
+  const { title, description, unit, domain, data, series } = sample;
+  return playground({
+    choices: { kind: ["line", "area", "bar"], stacking: ["separate", "stacked"], state: ["populated", "empty"] },
+    defaults: { kind: sample.kind ?? "line", stacking: sample.stacked ? "stacked" : "separate" },
+    imports: "CartesianChart, type ChartSeries",
+    setup: () => `const data = ${JSON.stringify(data)};\nconst series: ChartSeries[] = ${JSON.stringify(series)};`,
+    render: ({ kind, stacking, state }) => <CartesianChart {...sample} kind={kind} stacked={stacking === "stacked"} data={state === "empty" ? [] : data} />,
+    code: ({ kind, stacking, state }) => `<CartesianChart title="${title}"${description ? ` description="${description}"` : ""} kind="${kind}" stacked={${stacking === "stacked"}} unit="${unit}"${domain ? ` domain={${JSON.stringify(domain)}}` : ""} data={${state === "empty" ? "[]" : "data"}} series={series} />`,
+  });
+}
 
 export const dataPlaygrounds = {
   "data-table": playground({ choices: { state: ["populated", "empty", "loading", "error"], management: ["enabled", "disabled"], pinning: ["none", "start", "end"] }, imports: "DataTable",
@@ -21,14 +35,12 @@ export const dataPlaygrounds = {
     render: ({ state }) => <Table><TableCaption>Preview tasks</TableCaption><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>{state === "empty" ? <TableRow><TableCell colSpan={2}>No tasks.</TableCell></TableRow> : rows.map(row => <TableRow key={row.id}><TableCell>{row.name}</TableCell><TableCell>{row.status}</TableCell></TableRow>)}</TableBody></Table>,
     code: ({ state }) => `<Table><TableCaption>Preview tasks</TableCaption><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>${state === "empty" ? '<TableRow><TableCell colSpan={2}>No tasks.</TableCell></TableRow>' : '{rows.map(row => <TableRow key={row.id}><TableCell>{row.name}</TableCell><TableCell>{row.status}</TableCell></TableRow>)}'}</TableBody></Table>`,
   }),
-  cartesian: playground({ choices: { kind: ["line", "area", "bar"], stacking: ["separate", "stacked"], state: ["populated", "empty"] }, imports: "CartesianChart, type ChartSeries", setup: () => `const data = ${JSON.stringify(chartData)};\nconst series: ChartSeries[] = ${JSON.stringify(series)};`,
-    render: ({ kind, stacking, state }) => <CartesianChart title="Preview usage" kind={kind} stacked={stacking === "stacked"} unit="tokens" data={state === "empty" ? [] : chartData} series={series} />,
-    code: ({ kind, stacking, state }) => `<CartesianChart title="Preview usage" kind="${kind}" stacked={${stacking === "stacked"}} unit="tokens" data={${state === "empty" ? "[]" : "data"}} series={series} />`,
-  }),
-  donut: playground({ choices: { state: ["populated", "empty", "zero"] }, imports: "DonutChart, type ChartColor", setup: () => `const data: { label: string; value: number; color: ChartColor }[] = ${JSON.stringify(donutData)};`,
+  chart: cartesian({ title: "Preview usage", unit: "tokens", data: chartData, series }),
+  ...Object.fromEntries(Object.entries(chartSamples).map(([id, sample]) => [id, cartesian(sample(requests))])),
+  "ai-cost": playground({ choices: { state: ["populated", "empty", "zero"] }, imports: "DonutChart, type ChartColor", setup: () => `const data: { label: string; value: number; color: ChartColor }[] = ${JSON.stringify(donutData)};`,
     render: ({ state }) => <DonutChart title="Preview allocation" unit="%" data={state === "empty" ? [] : state === "zero" ? donutData.map(item => ({ ...item, value: 0 })) : donutData} />,
     code: ({ state }) => `<DonutChart title="Preview allocation" unit="%" data={${state === "empty" ? "[]" : state === "zero" ? "data.map(item => ({ ...item, value: 0 }))" : "data"}} />`,
   }),
-  scatter: playground({ choices: { state: ["populated", "empty"] }, imports: "ScatterPlot", setup: () => `const data = ${JSON.stringify(scatterData)};`, render: ({ state }) => <ScatterPlot title="Preview trade-offs" xLabel="Cost" yLabel="Quality" data={state === "empty" ? [] : scatterData} />, code: ({ state }) => `<ScatterPlot title="Preview trade-offs" xLabel="Cost" yLabel="Quality" data={${state === "empty" ? "[]" : "data"}} />` }),
-  heatmap: playground({ choices: { state: ["populated", "empty"] }, imports: "Heatmap", setup: () => `const rows = ${JSON.stringify(heatRows)};`, render: ({ state }) => <Heatmap title="Preview scores" columns={["Quality", "Speed"]} rows={state === "empty" ? [] : heatRows} />, code: ({ state }) => `<Heatmap title="Preview scores" columns={["Quality", "Speed"]} rows={${state === "empty" ? "[]" : "rows"}} />` }),
+  "ai-tradeoff": playground({ choices: { state: ["populated", "empty"] }, imports: "ScatterPlot", setup: () => `const data = ${JSON.stringify(scatterData)};`, render: ({ state }) => <ScatterPlot title="Preview trade-offs" xLabel="Cost" yLabel="Quality" data={state === "empty" ? [] : scatterData} />, code: ({ state }) => `<ScatterPlot title="Preview trade-offs" xLabel="Cost" yLabel="Quality" data={${state === "empty" ? "[]" : "data"}} />` }),
+  "ai-evaluations": playground({ choices: { state: ["populated", "empty"] }, imports: "Heatmap", setup: () => `const rows = ${JSON.stringify(heatRows)};`, render: ({ state }) => <Heatmap title="Preview scores" columns={["Quality", "Speed"]} rows={state === "empty" ? [] : heatRows} />, code: ({ state }) => `<Heatmap title="Preview scores" columns={["Quality", "Speed"]} rows={${state === "empty" ? "[]" : "rows"}} />` }),
 };

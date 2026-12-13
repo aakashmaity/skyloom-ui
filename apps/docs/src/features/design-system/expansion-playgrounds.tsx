@@ -8,6 +8,27 @@ const connections = [{ id: "route", start: { lat: 22.57, lng: 88.36, label: "Kol
 function VanishDemo() { const [value, setValue] = useState(""); return <UI.PlaceholdersAndVanishInput label="Ask your workspace" value={value} onValueChange={setValue} onSubmit={() => setValue("")} placeholders={["Find project notes", "Summarize changes"]} />; }
 function Signup({ variant }: { variant: UI.SurfaceVariant }) { const id = useId(), [submitted, setSubmitted] = useState(false); return <UI.FormPanel variant={variant} onSubmit={event => { event.preventDefault(); setSubmitted(true); }}><UI.FormField id={id} label="Email"><UI.Input id={id} type="email" required autoComplete="email" /></UI.FormField><UI.Button type="submit">Create account preview</UI.Button>{submitted && <p role="status">Form accepted locally. No account was created.</p>}</UI.FormPanel>; }
 function ActivateGlobe({ variant }: { variant: "arcs" | "points" }) { const [active, setActive] = useState(false); return active ? <UI.Globe connections={connections} variant={variant} /> : <UI.Button variant="outline" onClick={() => setActive(true)}>Activate globe</UI.Button>; }
+function reveal(effect: "typewriter" | "encrypted" | "board" | "generate") {
+  return playground({
+    choices: { text: ["Build something beautiful", "Hello workspace"], duration: ["1200", "2400"] },
+    fields: { text: { kind: "text" }, duration: { kind: "number", min: 100, max: 10000 } },
+    imports: "RevealText",
+    render: ({ text, duration }) => <UI.RevealText text={text} effect={effect} duration={Number(duration)} />,
+    code: ({ text, duration }) => `<RevealText text={${JSON.stringify(text)}} effect="${effect}" duration={${duration}} />`,
+  });
+}
+
+function cycle(effect: "words" | "container" | "layout") {
+  const words = ["Thoughtful", "Reusable", "Modern"];
+  return playground({
+    choices: { interval: ["3000", "5000"] },
+    fields: { interval: { kind: "number", min: 300, max: 30000 } },
+    imports: "CyclingWords",
+    render: ({ interval }) => <UI.CyclingWords effect={effect} words={words} interval={Number(interval)} />,
+    code: ({ interval }) => `<CyclingWords effect="${effect}" words={${JSON.stringify(words)}} interval={${interval}} />`,
+  });
+}
+
 export const expansionPlaygrounds = {
   "form-panel": playground({ choices: { variant: ["default", "classic", "modern"] }, imports: "FormPanel, FormField, Input, Button", setup: () => 'const id = useId();', render: ({ variant }) => <Signup variant={variant} />, code: ({ variant }) => `<FormPanel variant="${variant}" onSubmit={event => event.preventDefault()}><FormField id={id} label="Email"><Input id={id} type="email" required /></FormField><Button type="submit">Submit</Button></FormPanel>` }),
   "vanish-input": playground({ choices: { state: ["ready"] }, imports: "PlaceholdersAndVanishInput", setup: () => 'const [value, setValue] = useState("");', render: () => <VanishDemo />, code: () => '<PlaceholdersAndVanishInput label="Ask your workspace" value={value} onValueChange={setValue} onSubmit={() => setValue("")} placeholders={["Find project notes", "Summarize changes"]} />' }),
@@ -17,16 +38,30 @@ export const expansionPlaygrounds = {
   ...Object.fromEntries(Object.entries({ LayoutGrid: UI.LayoutGrid, InfiniteCardGrid: UI.InfiniteCardGrid }).map(([name, Component]) => [name === "LayoutGrid" ? "layout-grid" : "infinite-card-grid", playground({ choices: { variant: ["default", "classic", "modern"] }, imports: name, render: ({ variant }) => <Component items={cards} variant={variant} />, code: ({ variant }) => `<${name} variant="${variant}" items={${JSON.stringify(cards)}} />` })])),
   "bento-grid": playground({ choices: { variant: ["default", "classic", "modern"], span: ["default", "wide", "tall"] }, imports: "BentoGrid, BentoGridItem", render: ({ variant, span }) => <UI.BentoGrid><UI.BentoGridItem title="Your workspace" description="Reusable foundations" variant={variant} span={span} /><UI.BentoGridItem title="Activity" variant={variant} /></UI.BentoGrid>, code: ({ variant, span }) => `<BentoGrid><BentoGridItem title="Your workspace" variant="${variant}" span="${span}" /><BentoGridItem title="Activity" variant="${variant}" /></BentoGrid>` }),
   "container-cover": playground({ choices: { text: ["Build together", "Explore ideas"] }, imports: "ContainerCover", render: ({ text }) => <UI.ContainerCover>{text}</UI.ContainerCover>, code: ({ text }) => `<ContainerCover>${text}</ContainerCover>` }),
-  "link-preview": playground({ choices: { provider: ["static", "custom", "microlink"] }, imports: "LinkPreview", render: ({ provider }) => provider === "static" ? <UI.LinkPreview href="https://github.com/aakashmaity/skyloom-ui" preview={{ title: "Skyloom UI", image: "/gallery-city.svg" }}>Explore Skyloom UI</UI.LinkPreview> : provider === "custom" ? <UI.LinkPreview href="https://example.com" provider="custom" resolve={async () => ({ title: "Locally resolved preview" })}>Explore Skyloom UI</UI.LinkPreview> : <UI.LinkPreview href="https://github.com/aakashmaity/skyloom-ui" provider="microlink">Explore Skyloom UI</UI.LinkPreview>, code: ({ provider }) => provider === "static" ? '<LinkPreview href="https://example.com" preview={{ title: "Example website" }}>Visit example</LinkPreview>' : provider === "custom" ? '<LinkPreview href="https://example.com" provider="custom" resolve={async () => ({ title: "Resolved preview" })}>Visit example</LinkPreview>' : '<LinkPreview href="https://example.com" provider="microlink">Visit example</LinkPreview>' }),
+  "link-preview": playground({
+    choices: { provider: ["static", "custom"] },
+    imports: "LinkPreview",
+    render: ({ provider }) => provider === "static"
+      ? <UI.LinkPreview href="/docs/components" preview={{ title: "Skyloom components", image: "/gallery-city.svg" }}>Explore components</UI.LinkPreview>
+      : <UI.LinkPreview href="/docs/components" provider="custom" resolve={async () => ({ title: "Skyloom components", description: "Browse the component library." })}>Explore components</UI.LinkPreview>,
+    code: ({ provider }) => provider === "static"
+      ? '<LinkPreview href="/docs/components" preview={{ title: "Skyloom components", image: "/gallery-city.svg" }}>Explore components</LinkPreview>'
+      : '<LinkPreview href="/docs/components" provider="custom" resolve={async () => ({ title: "Skyloom components", description: "Browse the component library." })}>Explore components</LinkPreview>',
+  }),
   "animated-tooltip": playground({ choices: { effect: ["spring", "follow", "none"] }, imports: "AnimatedTooltip", render: ({ effect }) => <UI.AnimatedTooltip effect={effect} items={[{ id: "alex", name: "Alex Morgan", designation: "Designer", image: "/avatar.svg" }, { id: "sam", name: "Sam Patel", designation: "Engineer" }]} />, code: ({ effect }) => `<AnimatedTooltip effect="${effect}" items={[{ id: "alex", name: "Alex Morgan", designation: "Designer" }]} />` }),
   "code-block": playground({ choices: { language: ["tsx", "json", "text"], numbers: ["true", "false"] }, fields: { numbers: { kind: "boolean" } }, labels: { numbers: "Line numbers" }, imports: "CodeBlock", render: ({ language, numbers }) => <UI.CodeBlock code={language === "json" ? '{"theme": "modern"}' : 'export function Welcome() {\n  return <h1>Hello, workspace</h1>;\n}'} language={language} lineNumbers={numbers === "true"} filename={`example.${language}`} highlightLines={[2]} />, code: ({ language, numbers }) => `<CodeBlock code="const ready = true;" language="${language}" lineNumbers={${numbers === "true"}} />` }),
   timeline: playground({ choices: { variant: ["simple", "progress"] }, imports: "Timeline", render: ({ variant }) => <UI.Timeline variant={variant} items={[{ id: "design", title: "Design", content: "Explore ideas and define the experience." }, { id: "build", title: "Build", content: "Create reusable components." }]} />, code: ({ variant }) => `<Timeline variant="${variant}" items={[{ id: "design", title: "Design", content: "Explore ideas." }, { id: "build", title: "Build", content: "Create components." }]} />` }),
   "world-map": playground({ choices: { variant: ["dots", "outline"] }, imports: "WorldMap", render: ({ variant }) => <UI.WorldMap connections={connections} variant={variant} />, code: ({ variant }) => `<WorldMap variant="${variant}" connections={${JSON.stringify(connections)}} />` }),
   globe: playground({ choices: { variant: ["arcs", "points"] }, imports: "Globe", render: ({ variant }) => <ActivateGlobe variant={variant} />, code: ({ variant }) => `<Globe variant="${variant}" connections={${JSON.stringify(connections)}} />` }),
-  ...Object.fromEntries(Object.entries({ CanvasText: UI.CanvasText, EncryptedText: UI.EncryptedText, ColourfulText: UI.ColourfulText, TypewriterEffect: UI.TypewriterEffect, TextHoverEffect: UI.TextHoverEffect, TextFlippingBoard: UI.TextFlippingBoard }).map(([name, Component]) => [name.replace(/[A-Z]/g, (letter, index) => `${index ? "-" : ""}${letter.toLowerCase()}`), playground({ choices: { text: ["Build something beautiful", "Hello workspace"] }, fields: { text: { kind: "text" } }, imports: name, render: ({ text }) => <Component text={text} />, code: ({ text }) => `<${name} text={${JSON.stringify(text)}} />` })])),
-  ...Object.fromEntries(Object.entries({ LayoutTextFlip: UI.LayoutTextFlip, FlipWords: UI.FlipWords, ContainerTextFlip: UI.ContainerTextFlip }).map(([name, Component]) => [name.replace(/[A-Z]/g, (letter, index) => `${index ? "-" : ""}${letter.toLowerCase()}`), playground({ choices: { interval: ["3000", "5000"] }, fields: { interval: { kind: "number", min: 300, max: 30000 } }, imports: name, render: ({ interval }) => <Component words={["Thoughtful", "Reusable", "Modern"]} interval={Number(interval)} />, code: ({ interval }) => `<${name} words={["Thoughtful", "Reusable", "Modern"]} interval={${interval}} />` })])),
+  ...Object.fromEntries(Object.entries({ CanvasText: UI.CanvasText, ColourfulText: UI.ColourfulText, TextHoverEffect: UI.TextHoverEffect }).map(([name, Component]) => [name.replace(/[A-Z]/g, (letter, index) => `${index ? "-" : ""}${letter.toLowerCase()}`), playground({ choices: { text: ["Build something beautiful", "Hello workspace"] }, fields: { text: { kind: "text" } }, imports: name, render: ({ text }) => <Component text={text} />, code: ({ text }) => `<${name} text={${JSON.stringify(text)}} />` })])),
+  "flip-words": cycle("words"),
+  "layout-text-flip": cycle("layout"),
+  "container-text-flip": cycle("container"),
   "squiggly-text": playground({ choices: { text: ["Ideas in motion", "Creative workspace"] }, imports: "SquigglyText", render: ({ text }) => <UI.SquigglyText>{text}</UI.SquigglyText>, code: ({ text }) => `<SquigglyText>${text}</SquigglyText>` }),
-  "text-generate-effect": playground({ choices: { duration: ["1200", "2400"] }, fields: { duration: { kind: "number", min: 100, max: 10000 } }, imports: "TextGenerateEffect", render: ({ duration }) => <UI.TextGenerateEffect words="Build thoughtful interfaces with reusable components." duration={Number(duration)} />, code: ({ duration }) => `<TextGenerateEffect words="Build thoughtful interfaces with reusable components." duration={${duration}} />` }),
+  "typewriter-effect": reveal("typewriter"),
+  "encrypted-text": reveal("encrypted"),
+  "text-flipping-board": reveal("board"),
+  "text-generate-effect": reveal("generate"),
   "hero-highlight": playground({ choices: { text: ["Build together", "Explore possibilities"] }, imports: "HeroHighlight, Highlight", render: ({ text }) => <UI.HeroHighlight><p className="text-title">Your next idea. <UI.Highlight>{text}</UI.Highlight></p></UI.HeroHighlight>, code: ({ text }) => `<HeroHighlight><p>Your next idea. <Highlight>${text}</Highlight></p></HeroHighlight>` }),
   "text-reveal-card": playground({ choices: { text: ["A fresh perspective", "Start with an idea"] }, imports: "TextRevealCard", render: ({ text }) => <UI.TextRevealCard text={text} revealText="Build something remarkable" />, code: ({ text }) => `<TextRevealCard text={${JSON.stringify(text)}} revealText="Build something remarkable" />` }),
 };

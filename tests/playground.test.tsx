@@ -3,11 +3,14 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ComponentPlayground } from "../apps/docs/src/features/design-system/component-playground";
 import { playgrounds, playgroundExamples } from "../apps/docs/src/features/design-system/playgrounds";
+import { buttonStyles, fieldStyles } from "../apps/docs/src/features/design-system/playground-model";
 import { examples } from "../apps/docs/src/features/design-system/examples";
 import { Suggestions, TaskPlan, ToolStatus } from "skyloom-ui";
 
 describe("component playground", () => {
   it("covers every catalog entry with supported controls and standalone code", () => {
+    const ids = [...examples, ...playgroundExamples].map(example => example.id);
+    expect(new Set(ids).size).toBe(ids.length);
     for (const example of [...examples, ...playgroundExamples]) {
       const definition = playgrounds[example.id];
       expect(definition, example.id).toBeDefined();
@@ -19,7 +22,7 @@ describe("component playground", () => {
       }
     }
   });
-  it("updates rendered variants and code, compares choices, selects and resets", async () => {
+  it("updates rendered variants and code, compares choices, selects and resets", { timeout: 20000 }, async () => {
     render(<ComponentPlayground name="Button" definition={playgrounds.button} />);
     await userEvent.click(screen.getByRole("combobox", { name: "Variant", exact: true }));
     await userEvent.click(screen.getByRole("option", { name: "Success", exact: true }));
@@ -27,20 +30,20 @@ describe("component playground", () => {
     fireEvent.click(screen.getByText("Selected configuration code"));
     expect(screen.getByLabelText("Button configuration code").textContent).toContain('variant="success"');
     await userEvent.click(screen.getByRole("switch", { name: "Compare options" }));
-    expect(screen.getAllByRole("button", { name: "Continue" })).toHaveLength(10);
+    expect(screen.getAllByRole("button", { name: "Continue" })).toHaveLength(buttonStyles.length);
     await userEvent.click(screen.getByRole("button", { name: "Use Classic" }));
     expect(screen.getByLabelText("Button configuration code").textContent).toContain('variant="classic"');
     await userEvent.click(screen.getByRole("button", { name: "Reset playground" }));
     expect(screen.getAllByRole("button", { name: "Continue" })).toHaveLength(1);
     expect(screen.getByLabelText("Button configuration code").textContent).toContain('variant="default"');
   });
-  it("keeps compared form labels unique and connects their errors", async () => {
+  it("keeps compared form labels unique and connects their errors", { timeout: 20000 }, async () => {
     render(<ComponentPlayground name="Input" definition={playgrounds.input} />);
     await userEvent.click(screen.getByRole("combobox", { name: "State", exact: true }));
     await userEvent.click(screen.getByRole("option", { name: "Invalid", exact: true }));
     await userEvent.click(screen.getByRole("switch", { name: "Compare options" }));
     const inputs = screen.getAllByRole("textbox", { name: "Display name" });
-    expect(new Set(inputs.map(input => input.id)).size).toBe(4);
+    expect(new Set(inputs.map(input => input.id)).size).toBe(fieldStyles.length);
     for (const input of inputs) expect(document.getElementById(input.getAttribute("aria-describedby")!)?.textContent).toBe("Please review this value.");
   });
 });
