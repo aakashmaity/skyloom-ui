@@ -1,6 +1,6 @@
 # Skyloom UI
 
-[Live documentation](https://skyloom-ui-ashy.vercel.app/) ? [GitHub](https://github.com/aakashmaity/skyloom-ui)
+[Live documentation](https://skyloom-ui-ashy.vercel.app) · [Package guide](./packages/sky-ui/GUIDE.md) · [npm](https://www.npmjs.com/package/skyloom-ui)
 
 React components and a live design-system catalog.
 
@@ -35,6 +35,10 @@ The tracked Vercel configuration installs all workspace dependencies, including 
 No application environment variables are required. The homepage is `/`. Pushes to the production branch deploy through the connected Vercel project.
 
 ## Publish the package
+
+Run `npm ci --include=dev` and `npm run check:release` from a clean checkout with Node 24 and npm 12. The Linux workflow runs the same checks on pull requests, pushes to main and version tags. It builds the library and production website, checks tokens, runs the unit tests and prepares a package dry run.
+
+If npm reports missing platform bindings, run `npm install --package-lock-only --include=dev --include=optional --ignore-scripts` in a checkout without `node_modules`. Review the lockfile changes and repeat the clean install before publishing.
 
 From the repository root:
 

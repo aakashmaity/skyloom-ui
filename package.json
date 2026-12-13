@@ -14,6 +14,7 @@
     "test": "vitest run",
     "check:tokens": "tailwindcss -i ./tests/tailwind.css -o ./.checks/sky-ui.css && node scripts/check-tokens.mjs",
     "check": "npm run build -w skyloom-ui && npm run typecheck && npm run check:tokens && npm test",
+    "check:release": "npm run build && npm run check:tokens && npm test -- --maxWorkers=1 --testTimeout=30000 && npm pack --workspace skyloom-ui --dry-run --ignore-scripts --silent",
     "test:browser": "playwright test"
   },
   "devDependencies": {

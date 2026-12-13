@@ -1,0 +1,27 @@
+name: Release checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Use npm 12 for lockfile validation
+        run: npm install --global npm@12.2.3
+      - name: Install all workspaces from the lockfile
+        run: npm ci --include=dev
+      - name: Build docs and library, check tokens, test and inspect package
+        run: npm run check:release
