@@ -45,6 +45,6 @@ export function AIAnalytics() {
     <h2 className="mb-stack mt-page-wide text-title font-semibold">Evaluation & agent benchmarks</h2><p className="mb-panel text-label text-muted-foreground">Separate fixed synthetic cohorts. Operational filters above do not change these benchmark examples.</p>
     <div className="grid items-start gap-panel laptop:grid-cols-2">{[EvaluationDemo, RetrievalDemo, TradeoffDemo, AgentDemo].map((Demo, index) => <Card key={index} className="min-w-0 p-panel"><Demo /></Card>)}</div>
     <Card className="mt-page-wide p-panel"><h2 className="mb-panel text-title font-semibold">Request log</h2><DataTable data={rows} columns={columns} getRowId={row => row.id} caption="Synthetic AI request log" searchText={searchText} searchLabel="Search requests" /></Card>
-    <p className="mt-panel text-caption leading-body text-muted-foreground">Metric definitions follow the research notes in docs/ai-analytics.md. These examples demonstrate UI patterns, not real model performance or pricing.</p>
+    <p className="mt-panel text-caption leading-body text-muted-foreground">The dashboard uses simulated performance and pricing data.</p>
   </Container>;
 }

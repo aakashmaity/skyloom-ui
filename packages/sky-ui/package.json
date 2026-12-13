@@ -79,8 +79,7 @@
   "description": "Theme-token-based React components, responsive layouts, paginated tables, and analytics charts.",
   "files": [
     "dist",
-    "GUIDE.md",
-    "THIRD_PARTY_NOTICES.md"
+    "GUIDE.md"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -110,7 +109,7 @@
     "react-dom": "^19.3.1",
     "typescript": "^5.9.0"
   },
-  "homepage": "https://skyloom-ui-ashy.vercel.app/",
+  "homepage": "https://skyloom-ui-ashy.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aakashmaity/skyloom-ui.git",

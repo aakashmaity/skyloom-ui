@@ -1,10 +1,10 @@
 # skyloom-ui
 
-[Live documentation](https://skyloom-ui-ashy.vercel.app/) ? [GitHub](https://github.com/aakashmaity/skyloom-ui)
+[Live documentation](https://skyloom-ui-ashy.vercel.app) · [GitHub](https://github.com/aakashmaity/skyloom-ui)
 
 Themeable React components, animated interactions, layouts, tables, and charts.
 
-[Documentation](https://github.com/aakashmaity/skyloom-ui/blob/main/packages/sky-ui/GUIDE.md) ? [Repository](https://github.com/aakashmaity/skyloom-ui) ? [Issues](https://github.com/aakashmaity/skyloom-ui/issues)
+[Documentation](https://github.com/aakashmaity/skyloom-ui/blob/main/packages/sky-ui/GUIDE.md) · [Repository](https://github.com/aakashmaity/skyloom-ui) · [Issues](https://github.com/aakashmaity/skyloom-ui/issues)
 
 ## Install
 
@@ -66,7 +66,7 @@ Use `ThemeProvider`, `ThemeScript`, and `ThemeControls` for saved preferences an
 - Searchable combobox, native select, input groups, field composition, items, toggles, and disclosures.
 - AI attachments, sources and citations, approval states, context usage, traces, tool details, and terminal output.
 
-Button includes 13 visual variants, Card includes eight, and inputs share six styles. Explore the interactive catalog for selectable configurations and copyable examples. The [component audit](https://github.com/aakashmaity/skyloom-ui/blob/main/docs/shadcn-component-audit.md) tracks shadcn and AI Elements coverage, implementation differences and reference measurements.
+Button includes 13 visual variants, Card includes eight, and inputs share six styles. Explore the interactive catalog for selectable configurations and copyable examples.
 
 See the [guide](https://github.com/aakashmaity/skyloom-ui/blob/main/packages/sky-ui/GUIDE.md) for APIs, motion settings, and integration examples. Uploads, authentication, and preview endpoints remain application-owned.
 

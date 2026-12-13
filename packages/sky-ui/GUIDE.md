@@ -173,7 +173,7 @@ import { InteractiveCard, CardHeader, CardTitle, Button, Suggestions, ToolStatus
 <ShimmerText active>Preparing responseâ€¦</ShimmerText>;
 ```
 
-InteractiveCard supports `lift`, `spotlight`, and `none`; it preserves Card props and refs, and uses explicit child links/buttons for actions. Suggestions supports disabled state. ToolStatus supports `pending`, `running`, `complete`, and `error`, with controlled `open`/`onOpenChange` or `defaultOpen`. TaskPlan takes uniquely identified steps with optional details. ShimmerText uses a finite pulse and retains readable text. These AI-oriented components display caller-provided state and content; they do not execute tools or connect an AI provider. See the repository's `docs/advanced-ui-research.md` for references and the implementation plan.
+InteractiveCard supports `lift`, `spotlight`, and `none`; it preserves Card props and refs, and uses explicit child links/buttons for actions. Suggestions supports disabled state. ToolStatus supports `pending`, `running`, `complete`, and `error`, with controlled `open`/`onOpenChange` or `defaultOpen`. TaskPlan takes uniquely identified steps with optional details. ShimmerText uses a finite pulse and retains readable text. These AI-oriented components display caller-provided state and content; they do not execute tools or connect an AI provider.
 
 | Component | Variants / options |
 | --- | --- |
@@ -482,7 +482,7 @@ Implement the example endpoint in your application and return `{ title?, descrip
 The catalog exposes controlled/timed loading, looping, image-loader geometry/easing, and custom preview examples. Regression coverage includes IME submission, mocked Microlink requests, simultaneous comparison hydration, and responsive dragging with live reduced-motion changes.
 ## Foundation controls and AI compositions
 
-The [component audit](https://github.com/aakashmaity/skyloom-ui/blob/main/docs/shadcn-component-audit.md) maps all 66 core components and 21 AI patterns to their public exports. Use the reference pages at `/docs/components` and `/docs/ai-elements` in the docs app for interactive examples.
+Use the reference pages at `/docs/components` and `/docs/ai-elements` in the docs app for interactive examples.
 
 ### Form and selection controls
 
@@ -607,3 +607,51 @@ export function ReportChat() {
 ```
 
 PromptInput accepts `attachments` and `tools` slots. Enable `allowEmptySubmit` only when the application has a valid file-only submission. Handle `onStop` during streaming. ModelSelector accepts model options and an optional second selector for effort. Plan, Queue, Task, Subagent and TestResults display the latest values from the application. StackTrace accepts structured frames and a selection callback. FileTree uses full paths for selection.
+
+## Third-party notices
+
+### shadcn/ui — MIT License
+
+Copyright (c) 2023 shadcn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+### [Phosphor Icons](https://github.com/phosphor-icons/core)
+
+MIT License
+
+Copyright (c) 2023 Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
